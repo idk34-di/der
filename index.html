@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AetherMind — Tutor AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07070c;
+  --bg2: #0e0e16;
+  --surface: rgba(255,255,255,0.04);
+  --surface2: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.08);
+  --accent: #7c5cff;
+  --accent2: #00d4ff;
+  --accent3: #ff4d9e;
+  --text: #f0f0f5;
+  --text2: #a0a0b8;
+  --success: #00e676;
+  --warning: #ffab00;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --glow: 0 0 40px rgba(124,92,255,0.15);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Outfit', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% -20%, rgba(124,92,255,0.18), transparent),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(0,212,255,0.12), transparent);
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 280px 1fr 320px;
+  height: 100vh;
+  gap: 0;
+}
+
+/* SIDEBAR */
+.sidebar {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  overflow-y: auto;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+  padding: 0 8px;
+}
+
+.logo-icon {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  box-shadow: var(--glow);
+}
+
+.logo h1 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.logo span {
+  font-size: 0.7rem;
+  color: var(--text2);
+  display: block;
+  margin-top: -2px;
+}
+
+.nav-section {
+  margin-bottom: 28px;
+}
+
+.nav-title {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text2);
+  margin-bottom: 10px;
+  padding: 0 8px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.9rem;
+  color: var(--text2);
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+}
+
+.nav-item:hover, .nav-item.active {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(124,92,255,0.15), transparent);
+  border-left: 3px solid var(--accent);
+}
+
+.badge {
+  margin-left: auto;
+  background: var(--accent);
+  color: white;
+  font-size: 0.65rem;
+  padding: 2px 7px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+/* MAIN CHAT */
+.main {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: relative;
+}
+
+.chat-header {
+  padding: 18px 28px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(7,7,12,0.8);
+  backdrop-filter: blur(12px);
+}
+
+.chat-header h2 {
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--success);
+}
+
+.status-dot {
+  width: 8px; height: 8px;
+  background: var(--success);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  scroll-behavior: smooth;
+}
+
+.message {
+  max-width: 78%;
+  display: flex;
+  gap: 12px;
+  animation: fadeIn 0.35s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.message.user { align-self: flex-end; flex-direction: row-reverse; }
+.message.ai { align-self: flex-start; }
+
+.avatar {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.message.user .avatar {
+  background: linear-gradient(135deg, var(--accent3), #ff8c42);
+}
+
+.message.ai .avatar {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+}
+
+.bubble {
+  padding: 14px 18px;
+  border-radius: 18px;
+  line-height: 1.55;
+  font-size: 0.95rem;
+  position: relative;
+}
+
+.message.user .bubble {
+  background: linear-gradient(135deg, rgba(124,92,255,0.25), rgba(0,212,255,0.12));
+  border: 1px solid rgba(124,92,255,0.25);
+  border-bottom-right-radius: 4px;
+}
+
+.message.ai .bubble {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+
+.bubble pre, .bubble code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  background: rgba(0,0,0,0.3);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.bubble pre {
+  padding: 12px;
+  overflow-x: auto;
+  margin: 10px 0;
+  border-radius: 8px;
+}
+
+.bubble .math {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--accent2);
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.chip {
+  background: rgba(124,92,255,0.15);
+  border: 1px solid rgba(124,92,255,0.3);
+  color: var(--text);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.chip:hover {
+  background: rgba(124,92,255,0.3);
+  transform: translateY(-1px);
+}
+
+.input-area {
+  padding: 20px 28px 28px;
+  border-top: 1px solid var(--border);
+  background: rgba(7,7,12,0.85);
+  backdrop-filter: blur(12px);
+}
+
+.input-box {
+  display: flex;
+  gap: 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 8px 8px 8px 18px;
+  transition: border-color 0.2s;
+}
+
+.input-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(124,92,255,0.15);
+}
+
+#userInput {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.95rem;
+  resize: none;
+  max-height: 120px;
+  padding: 10px 0;
+}
+
+.send-btn {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent), #5a3fd4);
+  color: white;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+  flex-shrink: 0;
+}
+
+.send-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 20px rgba(124,92,255,0.4);
+}
+
+.send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* RIGHT PANEL - TRAINING */
+.train-panel {
+  background: var(--bg2);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-header h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.panel-header p {
+  font-size: 0.8rem;
+  color: var(--text2);
+}
+
+.train-form {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text2);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.form-group select,
+.form-group textarea,
+.form-group input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-group select:focus,
+.form-group textarea:focus,
+.form-group input:focus {
+  border-color: var(--accent);
+}
+
+.form-group textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.train-btn {
+  background: linear-gradient(135deg, var(--accent2), #00a8cc);
+  color: #000;
+  border: none;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.train-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0,212,255,0.3);
+}
+
+.kb-list {
+  padding: 0 20px 20px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.kb-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+  position: relative;
+}
+
+.kb-item .topic {
+  font-size: 0.65rem;
+  color: var(--accent2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.kb-item .preview {
+  color: var(--text2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kb-item .del {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: none;
+  border: none;
+  color: var(--text2);
+  cursor: pointer;
+  font-size: 14px;
+  opacity: 0.6;
+}
+
+.kb-item .del:hover { opacity: 1; color: var(--accent3); }
+
+/* WELCOME */
+.welcome {
+  text-align: center;
+  padding: 60px 20px;
+  max-width: 520px;
+  margin: auto;
+}
+
+.welcome h2 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, #fff, var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.welcome p {
+  color: var(--text2);
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.quick-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.quick-btn:hover {
+  border-color: var(--accent);
+  background: rgba(124,92,255,0.12);
+}
+
+/* TYPING */
+.typing {
+  display: flex;
+  gap: 5px;
+  padding: 8px 0;
+}
+
+.typing span {
+  width: 7px; height: 7px;
+  background: var(--text2);
+  border-radius: 50%;
+  animation: bounce 1.2s infinite;
+}
+
+.typing span:nth-child(2) { animation-delay: 0.15s; }
+.typing span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-6px); }
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+  .app { grid-template-columns: 240px 1fr; }
+  .train-panel { display: none; }
+  .train-panel.open { display: flex; position: fixed; right: 0; top: 0; bottom: 0; width: 320px; z-index: 100; }
+}
+
+@media (max-width: 700px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">◈</div>
+      <div>
+        <h1>AetherMind</h1>
+        <span>Tutor AI · v1.0</span>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-title">Modalità</div>
+      <button class="nav-item active" data-mode="chat">
+        <span>💬</span> Chat Tutor
+      </button>
+      <button class="nav-item" data-mode="train" id="openTrain">
+        <span>🧠</span> Addestra
+        <span class="badge" id="kbCount">0</span>
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-title">Materie pre-addestrate</div>
+      <button class="nav-item" data-topic="matematica"><span>∫</span> Matematica</button>
+      <button class="nav-item" data-topic="informatica"><span>⌘</span> Informatica</button>
+      <button class="nav-item" data-topic="letteratura"><span>📖</span> Letteratura</button>
+      <button class="nav-item" data-topic="fisica"><span>⚛</span> Fisica</button>
+      <button class="nav-item" data-topic="chimica"><span>⚗</span> Chimica</button>
+    </div>
+
+    <div class="nav-section" style="margin-top:auto">
+      <div class="nav-title">Azioni</div>
+      <button class="nav-item" id="clearChat"><span>🗑</span> Pulisci chat</button>
+      <button class="nav-item" id="exportKb"><span>⬇</span> Esporta conoscenza</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="chat-header">
+      <h2 id="headerTitle">AetherMind · Pronto ad aiutarti</h2>
+      <div class="status"><div class="status-dot"></div> Online · Contesto attivo</div>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <h2>Ciao, sono AetherMind</h2>
+        <p>Sono già addestrato su matematica (equazioni, disequazioni, frazioni, radicali), informatica, letteratura italiana e inglese (Shakespeare, Dante…), fisica e chimica. Puoi mostrarmi esercizi e testi: imparo il contesto e ti suggerisco cosa rispondere o come risolvere.</p>
+        <div class="quick-actions">
+          <button class="quick-btn" data-q="Risolvi: 2x + 5 = 17">Equazione lineare</button>
+          <button class="quick-btn" data-q="Spiega le frazioni algebriche">Frazioni algebriche</button>
+          <button class="quick-btn" data-q="Analizza il monologo di Amleto">Shakespeare</button>
+          <button class="quick-btn" data-q="Cos'è la legge di Ohm?">Fisica</button>
+          <button class="quick-btn" data-q="Bilancia: H2 + O2 → H2O">Chimica</button>
+          <button class="quick-btn" data-q="Cos'è un algoritmo di ordinamento?">Informatica</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-box">
+        <textarea id="userInput" rows="1" placeholder="Scrivi un problema, un testo, una domanda… oppure incolla un esercizio da farmi vedere"></textarea>
+        <button class="send-btn" id="sendBtn" title="Invia">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- TRAIN PANEL -->
+  <aside class="train-panel" id="trainPanel">
+    <div class="panel-header">
+      <h3>Addestra AetherMind</h3>
+      <p>Mostrami esercizi, problemi o brani. Imparo il contesto e lo userò nelle risposte.</p>
+    </div>
+
+    <div class="train-form">
+      <div class="form-group">
+        <label>Materia</label>
+        <select id="trainTopic">
+          <option value="matematica">Matematica</option>
+          <option value="informatica">Informatica</option>
+          <option value="letteratura">Letteratura</option>
+          <option value="fisica">Fisica</option>
+          <option value="chimica">Chimica</option>
+          <option value="altro">Altro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Contesto / Esercizio / Testo</label>
+        <textarea id="trainContext" placeholder="Incolla qui l'esercizio, il problema o il brano letterario…"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Cosa dovrei rispondere / spiegazione corretta</label>
+        <textarea id="trainResponse" placeholder="Scrivi la risposta ideale, i passaggi, l'analisi…"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Parole chiave (opzionale, separate da virgola)</label>
+        <input type="text" id="trainKeywords" placeholder="es. equazione, secondo grado, discriminante">
+      </div>
+      <button class="train-btn" id="trainBtn">✦ Aggiungi alla conoscenza</button>
+    </div>
+
+    <div style="padding:0 20px 8px; font-size:0.75rem; color:var(--text2)">Conoscenza personalizzata</div>
+    <div class="kb-list" id="kbList"></div>
+  </aside>
+</div>
+
+<script>
+// ===================== KNOWLEDGE BASE PRE-ADDESTRATA =====================
+const CORE_KB = [
+  // MATEMATICA
+  {
+    topic: "matematica",
+    keywords: ["equazione", "lineare", "risolvi", "2x", "primo grado"],
+    context: "Equazioni di primo grado",
+    response: `Per risolvere un'equazione di primo grado ax + b = c:\n1. Isola il termine con la x: ax = c - b\n2. Dividi entrambi i membri per a: x = (c - b)/a\n\nEsempio: 2x + 5 = 17 → 2x = 12 → x = 6\n\nVerifica sempre sostituendo il valore trovato.`
+  },
+  {
+    topic: "matematica",
+    keywords: ["disequazione", "disuguaglianza", ">", "<", "≥", "≤"],
+    context: "Disequazioni di primo grado",
+    response: `Per le disequazioni di primo grado:\n- Procedi come per le equazioni, ma attenzione: quando moltiplichi o dividi per un numero negativo, il verso della disuguaglianza si inverte.\n\nEsempio: -3x + 6 > 0 → -3x > -6 → (divido per -3 e inverto) x < 2\n\nRappresenta sempre la soluzione su una retta orientata.`
+  },
+  {
+    topic: "matematica",
+    keywords: ["frazione", "frazioni", "semplifica", "numeratore", "denominatore"],
+    context: "Frazioni e operazioni",
+    response: `Operazioni con le frazioni:\n• Somma/sottrazione: porta a denominatore comune (mcm), poi opera sui numeratori.\n• Prodotto: num×num / den×den, poi semplifica.\n• Divisione: moltiplica per il reciproco della seconda frazione.\n\nSemplifica sempre dividendo numeratore e denominatore per il MCD.`
+  },
+  {
+    topic: "matematica",
+    keywords: ["frazione algebrica", "frazioni algebriche", "razionale"],
+    context: "Frazioni algebriche",
+    response: `Una frazione algebrica è il quoziente di due polinomi.\nCondizioni di esistenza: il denominatore ≠ 0.\n\nPer semplificare:\n1. Scomponi numeratore e denominatore in fattori.\n2. Cancella i fattori comuni.\n3. Indica sempre il C.E. (campo di esistenza).\n\nEsempio: (x²-9)/(x-3) = (x-3)(x+3)/(x-3) = x+3  con x ≠ 3`
+  },
+  {
+    topic: "matematica",
+    keywords: ["radicale", "radice", "√", "semplifica radicale", "razionalizza"],
+    context: "Radicali",
+    response: `Proprietà fondamentali dei radicali:\n• √(a·b) = √a · √b\n• √(a/b) = √a / √b\n• (ⁿ√a)ᵐ = ⁿ√(aᵐ)\n\nPer semplificare: estrai i fattori che sono potenze perfette.\n√48 = √(16·3) = 4√3\n\nRazionalizzazione: moltiplica e dividi per il coniugato o per la radice che elimina il radicale al denominatore.`
+  },
+  {
+    topic: "matematica",
+    keywords: ["secondo grado", "quadratic", "discriminante", "Δ", "ax²"],
+    context: "Equazioni di secondo grado",
+    response: `Equazione ax² + bx + c = 0\nDiscriminante Δ = b² - 4ac\n\n• Δ > 0 → due soluzioni reali distinte: x = [-b ± √Δ] / (2a)\n• Δ = 0 → una soluzione doppia: x = -b/(2a)\n• Δ < 0 → nessuna soluzione reale\n\nSomma delle radici = -b/a · Prodotto = c/a`
+  },
+
+  // INFORMATICA
+  {
+    topic: "informatica",
+    keywords: ["algoritmo", "ordinamento", "sort", "bubble", "quick"],
+    context: "Algoritmi di ordinamento",
+    response: `Algoritmi di ordinamento principali:\n\n• Bubble Sort: O(n²) — confronta elementi adiacenti e li scambia.\n• Selection Sort: O(n²) — seleziona il minimo e lo mette in posizione.\n• Insertion Sort: O(n²) — inserisce ogni elemento nella posizione corretta.\n• Merge Sort: O(n log n) — divide et impera, stabile.\n• Quick Sort: O(n log n) medio — partizione attorno a un pivot.\n\nPer dati quasi ordinati Insertion è ottimo; per grandi dataset preferisci Merge o Quick.`
+  },
+  {
+    topic: "informatica",
+    keywords: ["variabile", "tipo", "int", "string", "boolean", "array"],
+    context: "Tipi di dato e variabili",
+    response: `In programmazione una variabile è un contenitore nominato per un valore.\nTipi primitivi comuni:\n• int / number → interi o decimali\n• string → testo\n• boolean → true/false\n• array / list → collezione ordinata\n• object / dict → coppie chiave-valore\n\nIn JS: let x = 5; const nome = "Aether";\nIn Python: x = 5; nome = "Aether"`
+  },
+  {
+    topic: "informatica",
+    keywords: ["ciclo", "loop", "for", "while", "foreach"],
+    context: "Cicli",
+    response: `I cicli permettono di ripetere istruzioni.\n\nfor (let i=0; i<n; i++) { ... }  → numero di iterazioni noto\nwhile (condizione) { ... }       → finché la condizione è vera\nfor...of / forEach                → scorrere array/collezioni\n\nAttenzione ai loop infiniti: assicurati che la condizione diventi falsa.`
+  },
+
+  // LETTERATURA
+  {
+    topic: "letteratura",
+    keywords: ["amleto", "hamlet", "essere o non essere", "shakespeare", "monologo"],
+    context: "Monologo di Amleto",
+    response: `Il famoso monologo di Amleto (Atto III, Scena I):\n\n"To be, or not to be, that is the question:\nWhether 'tis nobler in the mind to suffer\nThe slings and arrows of outrageous fortune,\nOr to take arms against a sea of troubles..."\n\nAmleto riflette sul senso dell'esistenza, sul suicidio e sulla paura dell'ignoto dopo la morte. È il punto più alto della sua crisi interiore. Shakespeare esplora il dubbio, la moralità e la condizione umana.`
+  },
+  {
+    topic: "letteratura",
+    keywords: ["dante", "divina commedia", "inferno", "selva oscura", "virgilio"],
+    context: "Divina Commedia - Inferno",
+    response: `Incipit dell'Inferno:\n"Nel mezzo del cammin di nostra vita\nmi ritrovai per una selva oscura,\nché la diritta via era smarrita."\n\nDante si smarrisce nella selva (simbolo del peccato) a 35 anni. Incontra Virgilio (la Ragione) che lo guiderà attraverso Inferno e Purgatorio. Beatrice (la Grazia/Teologia) lo attende nel Paradiso.\nStruttura: 100 canti, terzine a rima incatenata (ABA BCB CDC…).`
+  },
+  {
+    topic: "letteratura",
+    keywords: ["romeo", "giulietta", "juliet", "shakespeare"],
+    context: "Romeo e Giulietta",
+    response: `Romeo e Giulietta è la tragedia dell'amore contrastato. Due famiglie rivali (Montecchi e Capuleti) a Verona. I giovani si innamorano, si sposano in segreto, ma una serie di malintesi porta alla loro morte.\nTemi: amore vs odio, destino, giovinezza, conciliazione attraverso il sacrificio.\nCelebre: "O Romeo, Romeo, wherefore art thou Romeo?"`
+  },
+  {
+    topic: "letteratura",
+    keywords: ["leopard", "infinito", "ermo colle", "semper caro"],
+    context: "L'Infinito di Leopardi",
+    response: `"Sempre caro mi fu quest'ermo colle,\ne questa siepe, che da tanta parte\ndell'ultimo orizzonte il guardo esclude..."\n\nLeopardi, dalla siepe che limita lo sguardo, immagina spazi infiniti e silenzi sovrumani. L'idillio diventa esperienza metafisica: il piacere nasce dal contrasto tra finito e infinito, e dal "naufragar" dolce in questo mare.`
+  },
+
+  // FISICA
+  {
+    topic: "fisica",
+    keywords: ["ohm", "legge di ohm", "resistenza", "corrente", "tensione"],
+    context: "Legge di Ohm",
+    response: `Legge di Ohm: V = R · I\n\n• V = differenza di potenziale (Volt)\n• I = intensità di corrente (Ampere)\n• R = resistenza (Ohm)\n\nForme equivalenti: I = V/R · R = V/I\nVale per resistori ohmici a temperatura costante.\nIn un circuito serie le resistenze si sommano; in parallelo 1/Rtot = 1/R1 + 1/R2 + …`
+  },
+  {
+    topic: "fisica",
+    keywords: ["newton", "forza", "accelerazione", "secondo principio", "f=ma"],
+    context: "Principi di Newton",
+    response: `I tre principi della dinamica:\n1. Principio di inerzia: un corpo perseverà nel suo stato di quiete o moto rettilineo uniforme se la risultante delle forze è nulla.\n2. F = m · a  (la forza è proporzionale all'accelerazione)\n3. Principio di azione e reazione: a ogni azione corrisponde una reazione uguale e contraria.`
+  },
+  {
+    topic: "fisica",
+    keywords: ["energia", "cinetica", "potenziale", "conservazione"],
+    context: "Energia meccanica",
+    response: `Energia cinetica: Ec = ½ mv²\nEnergia potenziale gravitazionale: Ep = mgh\nEnergia meccanica: Em = Ec + Ep\n\nIn assenza di forze non conservative (attrito) l'energia meccanica si conserva.\nIl lavoro di una forza è W = F · s · cosθ = ΔEc (teorema dell'energia cinetica).`
+  },
+
+  // CHIMICA
+  {
+    topic: "chimica",
+    keywords: ["bilancia", "reazione", "stechiometria", "h2", "o2", "h2o"],
+    context: "Bilanciamento reazioni",
+    response: `Per bilanciare una reazione chimica:\n1. Scrivi le formule corrette di reagenti e prodotti.\n2. Conta gli atomi di ogni elemento da entrambi i lati.\n3. Aggiungi coefficienti stechiometrici per uguagliare gli atomi.\n4. Non cambiare mai i pedici delle formule!\n\nEsempio: 2H₂ + O₂ → 2H₂O\n(2 molecole di idrogeno reagiscono con 1 di ossigeno per formare 2 di acqua)`
+  },
+  {
+    topic: "chimica",
+    keywords: ["mole", "avogadro", "massa molare", "n=m/m"],
+    context: "Mole e massa molare",
+    response: `Una mole contiene Nₐ = 6,022 × 10²³ entità elementari (numero di Avogadro).\nMassa molare M = massa di una mole di sostanza (g/mol), numericamente uguale alla massa atomica/molecolare relativa.\n\nn = m / M   (moli = massa in grammi / massa molare)\nPer i gas ideali a c.n.: 1 mole occupa 22,4 litri.`
+  },
+  {
+    topic: "chimica",
+    keywords: ["ph", "acido", "base", "neutralizzazione"],
+    context: "pH e acidi/basi",
+    response: `pH = -log[H₃O⁺]\n• pH < 7 → acido\n• pH = 7 → neutro\n• pH > 7 → basico\n\nAcidi di Arrhenius liberano H⁺; basi liberano OH⁻.\nNella neutralizzazione: acido + base → sale + acqua.\nIndicatori (tornasole, fenolftaleina) cambiano colore in base al pH.`
+  }
+];
+
+// ===================== STATE =====================
+let customKB = JSON.parse(localStorage.getItem("aether_kb") || "[]");
+let messages = [];
+let currentTopic = null;
+
+// ===================== UI HELPERS =====================
+const $ = id => document.getElementById(id);
+const messagesEl = $("messages");
+const inputEl = $("userInput");
+const sendBtn = $("sendBtn");
+
+function updateKbCount() {
+  $("kbCount").textContent = customKB.length;
+  renderKbList();
+}
+
+function renderKbList() {
+  const list = $("kbList");
+  list.innerHTML = customKB.length === 0
+    ? `<div style="color:var(--text2);font-size:0.8rem;padding:8px 0">Nessuna conoscenza personalizzata ancora. Aggiungine una!</div>`
+    : customKB.map((item, i) => `
+      <div class="kb-item">
+        <div class="topic">${item.topic}</div>
+        <div class="preview">${item.context.slice(0, 60)}${item.context.length > 60 ? "…" : ""}</div>
+        <button class="del" onclick="deleteKb(${i})" title="Elimina">✕</button>
+      </div>`).join("");
+}
+
+function deleteKb(i) {
+  customKB.splice(i, 1);
+  localStorage.setItem("aether_kb", JSON.stringify(customKB));
+  updateKbCount();
+}
+
+function addMessage(role, text, suggestions = []) {
+  const welcome = $("welcome");
+  if (welcome) welcome.remove();
+
+  const div = document.createElement("div");
+  div.className = `message ${role}`;
+  const avatar = role === "user" ? "👤" : "◈";
+  let sugHtml = "";
+  if (suggestions.length) {
+    sugHtml = `<div class="suggestions">${suggestions.map(s => `<button class="chip" onclick="ask('${s.replace(/'/g, "\\'")}')">${s}</button>`).join("")}</div>`;
+  }
+  div.innerHTML = `
+    <div class="avatar">${avatar}</div>
+    <div class="bubble">${formatText(text)}${sugHtml}</div>
+  `;
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  messages.push({ role, text });
+}
+
+function formatText(t) {
+  return t
+    .replace(/```([\s\S]*?)```/g, "<pre>$1</pre>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\n/g, "<br>");
+}
+
+function showTyping() {
+  const div = document.createElement("div");
+  div.className = "message ai";
+  div.id = "typing";
+  div.innerHTML = `<div class="avatar">◈</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function hideTyping() {
+  const t = $("typing");
+  if (t) t.remove();
+}
+
+// ===================== AI ENGINE =====================
+function scoreMatch(text, entry) {
+  const lower = text.toLowerCase();
+  let score = 0;
+  entry.keywords.forEach(k => {
+    if (lower.includes(k.toLowerCase())) score += 2;
+  });
+  if (entry.context && lower.includes(entry.context.toLowerCase().slice(0, 20))) score += 1;
+  if (currentTopic && entry.topic === currentTopic) score += 1.5;
+  return score;
+}
+
+function findBestEntries(userText, limit = 3) {
+  const all = [...CORE_KB, ...customKB];
+  return all
+    .map(e => ({ entry: e, score: scoreMatch(userText, e) }))
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(x => x.entry);
+}
+
+function generateResponse(userText) {
+  const lower = userText.toLowerCase();
+  const matches = findBestEntries(userText);
+
+  // Contesto conversazione recente
+  const recent = messages.slice(-4).map(m => m.text).join(" ");
+
+  if (matches.length === 0) {
+    // Risposte di fallback intelligenti
+    if (/ciao|salve|hey|buongiorno|buonasera/.test(lower)) {
+      return {
+        text: "Ciao! Sono AetherMind. Posso aiutarti con matematica, informatica, letteratura (Shakespeare, Dante, Leopardi…), fisica e chimica.\n\nIncolla un esercizio, un problema o un brano e ti guido passo-passo. Oppure usa il pannello **Addestra** per insegnarmi nuovi esempi.",
+        suggestions: ["Risolvi un'equazione", "Spiega un concetto di fisica", "Analizza un testo letterario"]
+      };
+    }
+    if (/grazie|thanks/.test(lower)) {
+      return { text: "Di niente! Se hai altri esercizi o testi da analizzare, sono qui. Vuoi che approfondisca qualcosa?", suggestions: [] };
+    }
+    return {
+      text: `Ho ricevuto il tuo messaggio. Non ho trovato una corrispondenza precisa nella mia conoscenza attuale.\n\nPuoi:\n1. Riformulare la domanda in modo più specifico\n2. Usare il pannello **Addestra** (a destra) per insegnarmi questo contesto\n3. Specificare la materia (es. "in matematica: …")\n\nCosa vorresti che facessi?`,
+      suggestions: ["Aggiungi questo alla conoscenza", "Prova con un esempio di matematica"]
+    };
+  }
+
+  // Costruisci risposta arricchita
+  let response = "";
+  const primary = matches[0];
+
+  response += `**[${primary.topic.toUpperCase()}]** ${primary.context}\n\n`;
+  response += primary.response;
+
+  if (matches.length > 1) {
+    response += `\n\n---\n*Altre conoscenze correlate trovate:*\n`;
+    matches.slice(1).forEach(m => {
+      response += `• **${m.context}** (${m.topic})\n`;
+    });
+  }
+
+  // Suggerimenti contestuali
+  const suggestions = [];
+  if (primary.topic === "matematica") {
+    suggestions.push("Fammi un altro esercizio simile", "Spiega i passaggi più lentamente", "Quali sono gli errori comuni?");
+  } else if (primary.topic === "letteratura") {
+    suggestions.push("Analizza il linguaggio", "Quali sono i temi principali?", "Confronta con un altro autore");
+  } else if (primary.topic === "fisica" || primary.topic === "chimica") {
+    suggestions.push("Fammi un problema numerico", "Quali sono le unità di misura?", "Collegamento con la realtà");
+  } else {
+    suggestions.push("Approfondisci", "Esempio pratico", "Domanda correlata");
+  }
+
+  return { text: response, suggestions };
+}
+
+// ===================== ACTIONS =====================
+function ask(text) {
+  inputEl.value = text;
+  sendMessage();
+}
+
+function sendMessage() {
+  const text = inputEl.value.trim();
+  if (!text) return;
+
+  addMessage("user", text);
+  inputEl.value = "";
+  inputEl.style.height = "auto";
+  sendBtn.disabled = true;
+
+  showTyping();
+
+  // Simula "pensiero" (contesto + retrieval)
+  setTimeout(() => {
+    hideTyping();
+    const { text: reply, suggestions } = generateResponse(text);
+    addMessage("ai", reply, suggestions);
+    sendBtn.disabled = false;
+    inputEl.focus();
+  }, 600 + Math.random() * 700);
+}
+
+// Train
+$("trainBtn").addEventListener("click", () => {
+  const topic = $("trainTopic").value;
+  const context = $("trainContext").value.trim();
+  const response = $("trainResponse").value.trim();
+  const keywords = $("trainKeywords").value.split(",").map(k => k.trim()).filter(Boolean);
+
+  if (!context || !response) {
+    alert("Inserisci almeno il contesto e la risposta corretta.");
+    return;
+  }
+
+  const entry = {
+    topic,
+    keywords: keywords.length ? keywords : context.toLowerCase().split(/\s+/).slice(0, 6),
+    context,
+    response
+  };
+
+  customKB.push(entry);
+  localStorage.setItem("aether_kb", JSON.stringify(customKB));
+  updateKbCount();
+
+  $("trainContext").value = "";
+  $("trainResponse").value = "";
+  $("trainKeywords").value = "";
+
+  // Feedback
+  addMessage("ai", `✅ **Nuova conoscenza acquisita!**\n\nMateria: **${topic}**\nContesto: ${context.slice(0, 80)}${context.length > 80 ? "…" : ""}\n\nDa ora userò questo esempio quando riconoscerò un contesto simile.`);
+});
+
+// Topic buttons
+document.querySelectorAll("[data-topic]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentTopic = btn.dataset.topic;
+    document.querySelectorAll("[data-topic]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    $("headerTitle").textContent = `AetherMind · Focus: ${btn.textContent.trim()}`;
+    addMessage("ai", `Modalità **${btn.textContent.trim()}** attivata. Fammi domande o mostra esercizi di questa materia: userò prioritariamente la conoscenza relativa.`);
+  });
+});
+
+// Quick actions
+document.querySelectorAll(".quick-btn").forEach(btn => {
+  btn.addEventListener("click", () => ask(btn.dataset.q));
+});
+
+// Clear
+$("clearChat").addEventListener("click", () => {
+  messages = [];
+  messagesEl.innerHTML = `
+    <div class="welcome" id="welcome">
+      <h2>Chat ripulita</h2>
+      <p>La conoscenza (sia pre-addestrata che personalizzata) è ancora attiva. Scrivi pure!</p>
+    </div>`;
+});
+
+// Export
+$("exportKb").addEventListener("click", () => {
+  const data = JSON.stringify({ core: CORE_KB.length, custom: customKB }, null, 2);
+  const blob = new Blob([data], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "aethermind-knowledge.json";
+  a.click();
+});
+
+// Open train panel on mobile-ish
+$("openTrain").addEventListener("click", () => {
+  $("trainPanel").classList.toggle("open");
+});
+
+// Input auto-resize + enter
+inputEl.addEventListener("input", () => {
+  inputEl.style.height = "auto";
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px";
+});
+
+inputEl.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+sendBtn.addEventListener("click", sendMessage);
+
+// Init
+updateKbCount();
+inputEl.focus();
+</script>
+</body>
+</html>
