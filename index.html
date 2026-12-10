@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AetherMind</title>
+<title>.AI</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -30,7 +30,6 @@ body {
   flex-direction: column;
 }
 
-/* HEADER */
 header {
   display: flex;
   align-items: center;
@@ -43,8 +42,8 @@ header {
 
 .logo {
   font-weight: 600;
-  font-size: 1.05rem;
-  letter-spacing: -0.02em;
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
 }
 
 .header-actions {
@@ -63,7 +62,6 @@ header {
   cursor: pointer;
   transition: background 0.15s;
 }
-
 .btn:hover { background: #f5f5f5; }
 .btn.primary {
   background: var(--accent);
@@ -72,7 +70,6 @@ header {
 }
 .btn.primary:hover { background: #333; }
 
-/* CHAT */
 .chat {
   flex: 1;
   overflow-y: auto;
@@ -93,9 +90,7 @@ header {
   to { opacity: 1; transform: none; }
 }
 
-.message.user {
-  margin-left: auto;
-}
+.message.user { margin-left: auto; }
 
 .bubble {
   padding: 12px 16px;
@@ -136,7 +131,6 @@ header {
   font-size: 0.75rem;
   color: var(--text2);
   margin-top: 6px;
-  padding-left: 2px;
 }
 
 .suggestions {
@@ -157,18 +151,17 @@ header {
 }
 .chip:hover { background: #f5f5f5; }
 
-/* WELCOME */
 .welcome {
   text-align: center;
   padding: 80px 20px 40px;
   color: var(--text2);
 }
 .welcome h1 {
-  font-size: 1.6rem;
+  font-size: 1.8rem;
   font-weight: 600;
   color: var(--text);
   margin-bottom: 10px;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
 }
 .welcome p {
   font-size: 0.95rem;
@@ -193,7 +186,6 @@ header {
 }
 .quick button:hover { background: #f5f5f5; }
 
-/* INPUT */
 .input-bar {
   position: fixed;
   bottom: 0;
@@ -243,7 +235,6 @@ header {
 .send:hover { background: #333; }
 .send:disabled { opacity: 0.4; cursor: not-allowed; }
 
-/* MODAL TRAIN */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -277,9 +268,7 @@ header {
   margin-bottom: 24px;
 }
 
-.form-group {
-  margin-bottom: 16px;
-}
+.form-group { margin-bottom: 16px; }
 .form-group label {
   display: block;
   font-size: 0.8rem;
@@ -336,7 +325,6 @@ header {
 }
 .kb-item .del:hover { color: #e00; }
 
-/* TYPING */
 .typing {
   display: flex;
   gap: 4px;
@@ -369,7 +357,7 @@ header {
 <body>
 
 <header>
-  <div class="logo">AetherMind</div>
+  <div class="logo">.AI</div>
   <div class="header-actions">
     <button class="btn" id="clearBtn">Pulisci</button>
     <button class="btn primary" id="trainBtn">Addestra</button>
@@ -378,14 +366,14 @@ header {
 
 <div class="chat" id="chat">
   <div class="welcome" id="welcome">
-    <h1>AetherMind</h1>
+    <h1>.AI</h1>
     <p>Tutor già addestrato su matematica, informatica, letteratura, fisica e chimica. Se non so qualcosa, cerco su internet.</p>
     <div class="quick">
       <button data-q="Risolvi: 2x + 5 = 17">Equazione</button>
       <button data-q="Spiega le frazioni algebriche">Frazioni algebriche</button>
       <button data-q="Monologo di Amleto">Shakespeare</button>
+      <button data-q="Capitale del Giappone">Capitale Giappone</button>
       <button data-q="Legge di Ohm">Fisica</button>
-      <button data-q="Bilancia H2 + O2 → H2O">Chimica</button>
     </div>
   </div>
 </div>
@@ -399,7 +387,6 @@ header {
   </div>
 </div>
 
-<!-- TRAIN MODAL -->
 <div class="modal-overlay" id="trainModal">
   <div class="modal">
     <h2>Addestra</h2>
@@ -483,7 +470,7 @@ const CORE_KB = [
     response:"pH = −log[H₃O⁺]\n<7 acido, =7 neutro, >7 basico\nNeutralizzazione: acido + base → sale + acqua" }
 ];
 
-let customKB = JSON.parse(localStorage.getItem("aether_kb") || "[]");
+let customKB = JSON.parse(localStorage.getItem("dotai_kb") || "[]");
 let messages = [];
 
 const chat = document.getElementById("chat");
@@ -504,7 +491,7 @@ function updateKbUI() {
 
 function deleteKb(i) {
   customKB.splice(i,1);
-  localStorage.setItem("aether_kb", JSON.stringify(customKB));
+  localStorage.setItem("dotai_kb", JSON.stringify(customKB));
   updateKbUI();
 }
 
@@ -575,10 +562,10 @@ function findLocal(text) {
 
 async function searchWeb(query) {
   try {
-    // Wikipedia search (italiano prioritario, poi inglese)
-    const searchUrl = `https://it.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=3&namespace=0&format=json&origin=*`;
-    const searchRes = await fetch(searchUrl);
-    const searchData = await searchRes.json();
+    // Prima cerca su Wikipedia italiana
+    let searchUrl = `https://it.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=5&namespace=0&format=json&origin=*`;
+    let searchRes = await fetch(searchUrl);
+    let searchData = await searchRes.json();
     
     let title = null;
     let lang = "it";
@@ -586,12 +573,12 @@ async function searchWeb(query) {
     if (searchData[1] && searchData[1].length > 0) {
       title = searchData[1][0];
     } else {
-      // fallback inglese
-      const enUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=3&namespace=0&format=json&origin=*`;
-      const enRes = await fetch(enUrl);
-      const enData = await enRes.json();
-      if (enData[1] && enData[1].length > 0) {
-        title = enData[1][0];
+      // Fallback inglese
+      searchUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=5&namespace=0&format=json&origin=*`;
+      searchRes = await fetch(searchUrl);
+      searchData = await searchRes.json();
+      if (searchData[1] && searchData[1].length > 0) {
+        title = searchData[1][0];
         lang = "en";
       }
     }
@@ -611,7 +598,7 @@ async function searchWeb(query) {
     }
     return null;
   } catch (err) {
-    console.error(err);
+    console.error("Errore ricerca:", err);
     return null;
   }
 }
@@ -621,13 +608,14 @@ async function generate(userText) {
   const lower = userText.toLowerCase();
 
   // Saluti
-  if (/^(ciao|salve|hey|buongiorno|buonasera|hola)\b/.test(lower)) {
+  if (/^(ciao|salve|hey|buongiorno|buonasera)\b/.test(lower)) {
     return {
-      text: "Ciao. Sono AetherMind. Posso aiutarti con matematica, informatica, letteratura, fisica e chimica. Se non so qualcosa, cerco su internet.\n\nScrivi un problema o un testo.",
-      suggestions: ["Equazione di secondo grado", "Monologo di Amleto", "Legge di Ohm"]
+      text: "Ciao. Sono .AI\nPosso aiutarti con matematica, informatica, letteratura, fisica e chimica.\nSe non so qualcosa, cerco su internet.",
+      suggestions: ["Equazione di secondo grado", "Capitale del Giappone", "Legge di Ohm"]
     };
   }
 
+  // Conoscenza locale
   if (local.length > 0) {
     let text = `**${local[0].context}**\n\n${local[0].response}`;
     if (local[1]) text += `\n\n—\nAnche rilevante: **${local[1].context}**`;
@@ -648,15 +636,15 @@ async function generate(userText) {
 
   if (web) {
     return {
-      text: `**${web.title}**\n\n${web.extract}\n\nFonte: ${web.url}`,
-      suggestions: ["Approfondisci questo argomento", "Fammi una domanda correlata"],
-      source: "ricerca web (Wikipedia)"
+      text: `**${web.title}**\n\n${web.extract}`,
+      suggestions: ["Approfondisci", "Fammi un'altra domanda"],
+      source: "ricerca web · " + web.url
     };
   }
 
   return {
-    text: "Non ho trovato informazioni sufficienti né nella mia conoscenza né su internet per questa richiesta.\n\nPuoi riformulare in modo più specifico oppure insegnarmi la risposta con il pulsante **Addestra**.",
-    suggestions: ["Prova con un argomento di matematica", "Apri Addestra"]
+    text: "Non ho trovato informazioni sufficienti né nella mia conoscenza né su internet.\n\nPuoi riformulare la domanda oppure insegnarmi la risposta con **Addestra**.",
+    suggestions: ["Apri Addestra", "Prova con un argomento di matematica"]
   };
 }
 
@@ -678,7 +666,6 @@ async function send() {
 
   const result = await generate(text);
   
-  // se generate ha già gestito il typing per la ricerca, non serve hide di nuovo
   hideTyping();
   
   addMessage("ai", result.text, result.suggestions || [], result.source || "");
@@ -686,7 +673,6 @@ async function send() {
   input.focus();
 }
 
-// Eventi
 sendBtn.addEventListener("click", send);
 input.addEventListener("keydown", e => {
   if (e.key === "Enter" && !e.shiftKey) {
@@ -703,7 +689,7 @@ document.getElementById("clearBtn").addEventListener("click", () => {
   messages = [];
   chat.innerHTML = `
     <div class="welcome" id="welcome">
-      <h1>AetherMind</h1>
+      <h1>.AI</h1>
       <p>Chat ripulita. La conoscenza resta attiva.</p>
     </div>`;
 });
@@ -712,7 +698,6 @@ document.querySelectorAll(".quick button").forEach(b => {
   b.addEventListener("click", () => ask(b.dataset.q));
 });
 
-// Train modal
 const modal = document.getElementById("trainModal");
 document.getElementById("trainBtn").addEventListener("click", () => {
   updateKbUI();
@@ -738,7 +723,7 @@ document.getElementById("saveTrain").addEventListener("click", () => {
     context,
     response
   });
-  localStorage.setItem("aether_kb", JSON.stringify(customKB));
+  localStorage.setItem("dotai_kb", JSON.stringify(customKB));
   updateKbUI();
 
   document.getElementById("trainContext").value = "";
