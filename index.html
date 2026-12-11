@@ -152,39 +152,20 @@ header {
 .chip:hover { background: #f5f5f5; }
 
 .welcome {
-  text-align: center;
-  padding: 80px 20px 40px;
-  color: var(--text2);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
 }
+
 .welcome h1 {
-  font-size: 1.8rem;
+  font-size: 3.2rem;
   font-weight: 600;
   color: var(--text);
-  margin-bottom: 10px;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.06em;
+  user-select: none;
 }
-.welcome p {
-  font-size: 0.95rem;
-  max-width: 440px;
-  margin: 0 auto 28px;
-  line-height: 1.5;
-}
-.quick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
-}
-.quick button {
-  background: white;
-  border: 1px solid var(--border);
-  padding: 8px 14px;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  cursor: pointer;
-  font-family: inherit;
-}
-.quick button:hover { background: #f5f5f5; }
 
 .input-bar {
   position: fixed;
@@ -367,21 +348,12 @@ header {
 <div class="chat" id="chat">
   <div class="welcome" id="welcome">
     <h1>.AI</h1>
-    <p>Fortemente addestrato su matematica, informatica, letteratura, fisica e chimica. Se non so qualcosa, cerco su internet.</p>
-    <div class="quick">
-      <button data-q="Risolvi: 2x² - 5x + 2 = 0">Equazione 2° grado</button>
-      <button data-q="Semplifica √72">Radicali</button>
-      <button data-q="Monologo di Amleto">Shakespeare</button>
-      <button data-q="Capitale del Giappone">Capitale Giappone</button>
-      <button data-q="Legge di Ohm">Fisica</button>
-      <button data-q="Cos'è un algoritmo di ordinamento?">Informatica</button>
-    </div>
   </div>
 </div>
 
 <div class="input-bar">
   <div class="input-wrap">
-    <textarea id="userInput" rows="1" placeholder="Scrivi un problema, un testo o una domanda…"></textarea>
+    <textarea id="userInput" rows="1" placeholder="Chiedi pure…"></textarea>
     <button class="send" id="sendBtn">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
     </button>
@@ -391,30 +363,30 @@ header {
 <div class="modal-overlay" id="trainModal">
   <div class="modal">
     <h2>Addestra</h2>
-    <p class="sub">Incolla un esercizio o un brano e dimmi la risposta corretta. La userò nelle prossime conversazioni.</p>
+    <p class="sub">Incolla un esercizio o un pezzo di codice e dimmi la risposta/spiegazione corretta.</p>
 
     <div class="form-group">
       <label>Materia</label>
       <select id="trainTopic">
-        <option value="matematica">Matematica</option>
-        <option value="informatica">Informatica</option>
-        <option value="letteratura">Letteratura</option>
-        <option value="fisica">Fisica</option>
-        <option value="chimica">Chimica</option>
+        <option value="python">Python</option>
+        <option value="cpp">C++</option>
+        <option value="html">HTML</option>
+        <option value="javascript">JavaScript</option>
+        <option value="informatica">Informatica generale</option>
         <option value="altro">Altro</option>
       </select>
     </div>
     <div class="form-group">
-      <label>Contesto / Esercizio / Testo</label>
-      <textarea id="trainContext" placeholder="Incolla qui l'esercizio o il brano…"></textarea>
+      <label>Contesto / Codice / Domanda</label>
+      <textarea id="trainContext" placeholder="Incolla qui il codice o la domanda…"></textarea>
     </div>
     <div class="form-group">
       <label>Risposta / Spiegazione corretta</label>
-      <textarea id="trainResponse" placeholder="Scrivi i passaggi o l'analisi corretta…"></textarea>
+      <textarea id="trainResponse" placeholder="Scrivi la spiegazione o la soluzione corretta…"></textarea>
     </div>
     <div class="form-group">
       <label>Parole chiave (opzionale)</label>
-      <input type="text" id="trainKeywords" placeholder="equazione, discriminante, …">
+      <input type="text" id="trainKeywords" placeholder="list, append, python…">
     </div>
 
     <div class="modal-actions">
@@ -431,106 +403,118 @@ header {
 
 <script>
 const CORE_KB = [
-  // ========== MATEMATICA ==========
-  { topic:"matematica", keywords:["equazione","lineare","primo grado","2x","ax+b"], context:"Equazioni di primo grado",
-    response:"Forma generale: ax + b = c\n\nPassaggi:\n1. Porta i termini con x a sinistra e i numeri a destra\n2. Isola la x: ax = c - b\n3. Dividi per a: x = (c - b)/a\n\nEsempio: 2x + 5 = 17\n2x = 12 → x = 6\n\nVerifica sempre sostituendo il valore trovato." },
+  // ==================== PYTHON ====================
+  { topic:"python", keywords:["python","variabile","assegna","dichiarare variabile","come si dichiara"], context:"Variabili in Python",
+    response:"In Python non serve dichiarare il tipo. Basta assegnare:\n\nnome = \"Marco\"\neta = 25\naltezza = 1.78\npieno = True\n\nPython è dinamicamente tipizzato.\nPer vedere il tipo: type(variabile)\n\nConvenzione: snake_case (nome_utente)." },
 
-  { topic:"matematica", keywords:["disequazione","disuguaglianza",">","<","≥","≤","maggiore","minore"], context:"Disequazioni di primo grado",
-    response:"Si risolvono come le equazioni, ma con una regola fondamentale:\n\nQuando moltiplichi o dividi entrambi i membri per un numero NEGATIVO, il verso della disuguaglianza si INVERTE.\n\nEsempio: -3x + 6 > 0\n-3x > -6\n(divido per -3 e inverto) → x < 2\n\nLa soluzione si rappresenta su una retta orientata." },
+  { topic:"python", keywords:["lista","list","append","remove","pop","slice","liste"], context:"Liste in Python",
+    response:"Le liste sono ordinate, mutabili e possono contenere tipi diversi.\n\nnumeri = [10, 20, 30, 40]\n\nOperazioni comuni:\n• numeri.append(50)      → aggiunge in fondo\n• numeri.insert(1, 15)   → inserisce all'indice\n• numeri.pop()           → rimuove e restituisce l'ultimo\n• numeri.remove(20)      → rimuove il primo 20\n• len(numeri)            → lunghezza\n• numeri[1:3]            → slicing [20, 30]\n• 20 in numeri           → True/False" },
 
-  { topic:"matematica", keywords:["frazione","frazioni","semplifica","numeratore","denominatore","mcd","mcm"], context:"Frazioni e operazioni",
-    response:"Operazioni fondamentali:\n\n• Somma/Sottrazione: porta al minimo comune multiplo (mcm) dei denominatori, poi opera sui numeratori.\n• Prodotto: (a/b) × (c/d) = (a×c)/(b×d)\n• Divisione: (a/b) ÷ (c/d) = (a/b) × (d/c)\n\nSemplifica sempre dividendo numeratore e denominatore per il loro MCD." },
+  { topic:"python", keywords:["dizionario","dict","chiave","valore","dizionari"], context:"Dizionari in Python",
+    response:"I dizionari memorizzano coppie chiave-valore.\n\npersona = {\n  \"nome\": \"Anna\",\n  \"eta\": 28,\n  \"citta\": \"Roma\"\n}\n\nAccesso: persona[\"nome\"]  o  persona.get(\"nome\")\nAggiungere/modificare: persona[\"lavoro\"] = \"Ingegnere\"\nRimuovere: del persona[\"eta\"]  o  persona.pop(\"eta\")\n\nChiavi devono essere immutabili (string, int, tuple)." },
 
-  { topic:"matematica", keywords:["frazione algebrica","frazioni algebriche","razionale","campo di esistenza","ce"], context:"Frazioni algebriche",
-    response:"Una frazione algebrica è il quoziente di due polinomi.\n\nCampo di Esistenza (C.E.): il denominatore deve essere diverso da zero.\n\nPer semplificare:\n1. Scomponi numeratore e denominatore in fattori\n2. Cancella i fattori comuni\n3. Indica sempre il C.E.\n\nEsempio:\n(x² - 9)/(x - 3) = [(x-3)(x+3)]/(x-3) = x + 3\ncon x ≠ 3" },
+  { topic:"python", keywords:["funzione","def","return","parametro","funzioni"], context:"Funzioni in Python",
+    response:"Si definiscono con def:\n\ndef somma(a, b):\n    return a + b\n\nrisultato = somma(3, 5)   # 8\n\nParametri di default:\ndef saluta(nome=\"Ospite\"):\n    print(f\"Ciao {nome}\")\n\nArgomenti nominati: somma(b=10, a=4)\n\n*args e **kwargs per argomenti variabili." },
 
-  { topic:"matematica", keywords:["radicale","radice","√","radice quadrata","semplifica radicale","razionalizza"], context:"Radicali",
-    response:"Proprietà importanti:\n√(a·b) = √a · √b\n√(a/b) = √a / √b\n(ⁿ√a)ᵐ = ⁿ√(aᵐ)\n\nPer semplificare: estrai i fattori che sono potenze perfette.\n√72 = √(36·2) = 6√2\n√48 = √(16·3) = 4√3\n\nRazionalizzazione: elimina i radicali dal denominatore moltiplicando per il coniugato o per la radice opportuna." },
+  { topic:"python", keywords:["for","while","ciclo","loop","range","cicli"], context:"Cicli in Python",
+    response:"for (quando conosci le iterazioni):\nfor i in range(5):        # 0 1 2 3 4\n    print(i)\n\nfor frutto in [\"mela\", \"banana\"]:\n    print(frutto)\n\nwhile (condizione):\ncontatore = 0\nwhile contatore < 5:\n    print(contatore)\n    contatore += 1\n\nbreak esce dal ciclo, continue salta all'iterazione successiva." },
 
-  { topic:"matematica", keywords:["secondo grado","equazione di secondo grado","quadratic","discriminante","delta","Δ","ax²"], context:"Equazioni di secondo grado",
-    response:"Forma: ax² + bx + c = 0  (a ≠ 0)\n\nDiscriminante: Δ = b² - 4ac\n\n• Δ > 0 → due soluzioni reali distinte\n  x = [-b ± √Δ] / (2a)\n• Δ = 0 → una soluzione doppia\n  x = -b / (2a)\n• Δ < 0 → nessuna soluzione reale\n\nSomma delle radici = -b/a\nProdotto delle radici = c/a\n\nEsempio: 2x² - 5x + 2 = 0\nΔ = 25 - 16 = 9\nx = [5 ± 3]/4 → x₁ = 2 , x₂ = 1/2" },
+  { topic:"python", keywords:["if","else","elif","condizione","condizionali"], context:"Condizionali in Python",
+    response:"if condizione:\n    # codice\nelif altra_condizione:\n    # codice\nelse:\n    # codice\n\nOperatori di confronto: == != < > <= >=\nOperatori logici: and  or  not\n\nEsempio:\neta = 18\nif eta >= 18:\n    print(\"Maggiorenne\")\nelse:\n    print(\"Minorenne\")" },
 
-  { topic:"matematica", keywords:["sistema","sistemi di equazioni","due equazioni","sostituzione","confronto","riduzione"], context:"Sistemi di equazioni lineari",
-    response:"Metodi principali per sistemi 2×2:\n\n1. Sostituzione: ricava un'incognita da un'equazione e sostituiscila nell'altra.\n2. Confronto: ricava la stessa incognita da entrambe e uguaglia.\n3. Riduzione (addizione/sottrazione): moltiplica per coefficienti opportuni e somma/sottrai per eliminare un'incognita.\n\nEsempio:\n{ 2x + y = 5\n{ x - y = 1\n\nDal secondo: x = y + 1\nSostituisco: 2(y+1) + y = 5 → 3y = 3 → y = 1 → x = 2" },
+  { topic:"python", keywords:["classe","oggetto","self","init","oop","classi"], context:"Classi e oggetti in Python",
+    response:"class Persona:\n    def __init__(self, nome, eta):\n        self.nome = nome\n        self.eta = eta\n\n    def saluta(self):\n        print(f\"Ciao, sono {self.nome}\")\n\np1 = Persona(\"Luca\", 30)\np1.saluta()\n\n__init__ è il costruttore.\nself rappresenta l'istanza corrente." },
 
-  { topic:"matematica", keywords:["potenza","potenze","esponente","proprietà delle potenze"], context:"Proprietà delle potenze",
-    response:"aᵐ · aⁿ = aᵐ⁺ⁿ\naᵐ / aⁿ = aᵐ⁻ⁿ\n(aᵐ)ⁿ = aᵐⁿ\n(a·b)ⁿ = aⁿ · bⁿ\n(a/b)ⁿ = aⁿ / bⁿ\na⁰ = 1 (a ≠ 0)\na⁻ⁿ = 1/aⁿ\n\nAttenzione: (a+b)ⁿ NON è uguale ad aⁿ + bⁿ." },
+  { topic:"python", keywords:["stringa","string","f-string","format","stringhe"], context:"Stringhe in Python",
+    response:"testo = \"Ciao mondo\"\n\n• len(testo)\n• testo.upper() / .lower()\n• testo.replace(\"mondo\", \"Python\")\n• testo.split()\n• \" \".join([\"Ciao\", \"mondo\"])\n\nf-string (consigliate):\nnome = \"Anna\"\nprint(f\"Ciao {nome}, hai {25} anni\")" },
 
-  { topic:"matematica", keywords:["percentuale","percentuali","sconto","aumento","%"], context:"Percentuali",
-    response:"x% di N = (x/100) · N\n\nAumento del x%: nuovo valore = N · (1 + x/100)\nSconto del x%: nuovo valore = N · (1 - x/100)\n\nPer trovare quale percentuale è A di B: (A/B) · 100\n\nEsempio: sconto del 20% su 80€ → 80 · 0,8 = 64€" },
+  { topic:"python", keywords:["import","modulo","libreria","moduli"], context:"Moduli e import in Python",
+    response:"import math\nprint(math.sqrt(16))\n\nfrom math import sqrt, pi\nprint(sqrt(25))\n\nimport numpy as np          # alias\n\nModuli utili:\n• math → funzioni matematiche\n• random → numeri casuali\n• datetime → date e orari\n• os → sistema operativo\n• json → lavorare con JSON" },
 
-  // ========== INFORMATICA ==========
-  { topic:"informatica", keywords:["algoritmo","ordinamento","sort","bubble","quick","merge","insertion"], context:"Algoritmi di ordinamento",
-    response:"Complessità temporale (caso medio):\n\n• Bubble Sort → O(n²) — semplice ma lento\n• Selection Sort → O(n²)\n• Insertion Sort → O(n²) — ottimo su dati quasi ordinati\n• Merge Sort → O(n log n) — stabile, divide et impera\n• Quick Sort → O(n log n) medio, O(n²) peggiore — molto usato in pratica\n\nPer grandi quantità di dati preferisci Merge o Quick." },
+  { topic:"python", keywords:["list comprehension","comprehension","lista comprehesion"], context:"List Comprehension",
+    response:"Modo conciso per creare liste.\n\nquadrati = [x**2 for x in range(10)]\n# [0, 1, 4, 9, 16, 25, 36, 49, 64, 81]\n\npari = [x for x in range(20) if x % 2 == 0]\n\nEquivalente a:\npari = []\nfor x in range(20):\n    if x % 2 == 0:\n        pari.append(x)" },
 
-  { topic:"informatica", keywords:["variabile","tipo di dato","int","string","boolean","array","oggetto"], context:"Variabili e tipi di dato",
-    response:"Una variabile è un contenitore nominato che memorizza un valore.\n\nTipi comuni:\n• number / int / float → numeri\n• string → testo\n• boolean → true / false\n• array / list → collezione ordinata\n• object / dict → coppie chiave-valore\n\nEsempi:\nJavaScript → let x = 5; const nome = \"Mario\";\nPython → x = 5; nome = \"Mario\"" },
+  // ==================== C++ ====================
+  { topic:"cpp", keywords:["c++","cpp","c plus plus","variabile","int","double"], context:"Variabili in C++",
+    response:"In C++ il tipo va dichiarato:\n\nint eta = 25;\ndouble altezza = 1.78;\nchar iniziale = 'M';\nbool maggiore = true;\nstd::string nome = \"Marco\";\n\nCostanti: const int MAX = 100;\n\nC++ è staticamente tipizzato e molto più rigoroso di Python." },
 
-  { topic:"informatica", keywords:["ciclo","loop","for","while","foreach","iterazione"], context:"Cicli",
-    response:"I cicli ripetono un blocco di codice.\n\n• for → quando conosci il numero di ripetizioni\n• while → ripete finché una condizione è vera\n• for...of / forEach → per scorrere array e collezioni\n\nAttenzione ai loop infiniti: assicurati sempre che la condizione possa diventare falsa." },
+  { topic:"cpp", keywords:["puntatore","pointer","puntatori","*","&","indirizzo"], context:"Puntatori in C++",
+    response:"Un puntatore memorizza l'indirizzo di memoria di una variabile.\n\nint x = 10;\nint* ptr = &x;     // ptr contiene l'indirizzo di x\n\nstd::cout << *ptr; // 10  (dereferencing)\n*ptr = 20;         // modifica x attraverso il puntatore\n\n& → operatore indirizzo\n* → operatore di dereferenziamento\n\nPuntatori nulli: int* p = nullptr;" },
 
-  { topic:"informatica", keywords:["funzione","def","function","parametro","return","metodo"], context:"Funzioni",
-    response:"Una funzione è un blocco di codice riutilizzabile che svolge un compito specifico.\n\nPuò ricevere parametri e restituire un valore con return.\n\nEsempio JavaScript:\nfunction somma(a, b) {\n  return a + b;\n}\n\nEsempio Python:\ndef somma(a, b):\n    return a + b" },
+  { topic:"cpp", keywords:["array","vettore","vector","vettori"], context:"Array e vector in C++",
+    response:"Array classico (dimensione fissa):\nint numeri[5] = {10, 20, 30, 40, 50};\n\nvector (dinamico, consigliato):\n#include <vector>\nstd::vector<int> numeri = {10, 20, 30};\nnumeri.push_back(40);\nnumeri.size();\nnumeri[0];\n\nI vector gestiscono automaticamente la memoria." },
 
-  { topic:"informatica", keywords:["if","else","condizione","branch","selezione"], context:"Strutture condizionali",
-    response:"Permettono di eseguire codice solo se una condizione è vera.\n\nif (condizione) {\n  // eseguito se vera\n} else if (altra) {\n  // ...\n} else {\n  // altrimenti\n}\n\nGli operatori di confronto: == != > < >= <=\nOperatori logici: && (and)  || (or)  ! (not)" },
+  { topic:"cpp", keywords:["funzione","funzioni","c++ funzione"], context:"Funzioni in C++",
+    response:"tipo_ritorno nome(parametri) {\n    // corpo\n    return valore;\n}\n\nint somma(int a, int b) {\n    return a + b;\n}\n\nPassaggio per valore: copia\nPassaggio per riferimento: void incrementa(int& x) { x++; }\n\nOverloading: puoi avere più funzioni con lo stesso nome ma parametri diversi." },
 
-  { topic:"informatica", keywords:["array","lista","vettore","indice"], context:"Array / Liste",
-    response:"Struttura dati che contiene una sequenza ordinata di elementi.\n\nGli indici partono da 0.\n\nOperazioni comuni:\n• accesso: arr[i]\n• lunghezza: arr.length / len(arr)\n• aggiunta: push / append\n• rimozione: pop / splice\n\nEsempio: let numeri = [10, 20, 30]; → numeri[1] vale 20" },
+  { topic:"cpp", keywords:["classe","classi","oggetto","public","private","c++ classe"], context:"Classi in C++",
+    response:"class Persona {\nprivate:\n    std::string nome;\n    int eta;\npublic:\n    Persona(std::string n, int e) : nome(n), eta(e) {}\n\n    void saluta() {\n        std::cout << \"Ciao, sono \" << nome;\n    }\n};\n\nPersona p(\"Luca\", 30);\np.saluta();\n\npublic → accessibile dall'esterno\nprivate → solo dentro la classe" },
 
-  // ========== LETTERATURA ==========
-  { topic:"letteratura", keywords:["amleto","hamlet","essere o non essere","to be or not to be","shakespeare","monologo"], context:"Monologo di Amleto",
-    response:"Il monologo più famoso di Shakespeare (Amleto, Atto III, Scena I):\n\n\"To be, or not to be, that is the question:\nWhether 'tis nobler in the mind to suffer\nThe slings and arrows of outrageous fortune,\nOr to take arms against a sea of troubles...\"\n\nAmleto riflette sul senso dell'esistenza, sul suicidio e sulla paura di ciò che viene dopo la morte. È il momento culminante della sua crisi interiore e uno dei testi più profondi sulla condizione umana." },
+  { topic:"cpp", keywords:["cout","cin","iostream","input","output","stampa"], context:"Input/Output in C++",
+    response:"#include <iostream>\nusing namespace std;\n\ncout << \"Ciao mondo\" << endl;\n\nint eta;\ncout << \"Quanti anni hai? \";\ncin >> eta;\n\n<< operatore di inserimento (output)\n>> operatore di estrazione (input)" },
 
-  { topic:"letteratura", keywords:["dante","divina commedia","inferno","selva oscura","virgilio","beatrice"], context:"Divina Commedia - Inferno",
-    response:"Incipit celeberrimo:\n\"Nel mezzo del cammin di nostra vita\nmi ritrovai per una selva oscura,\nché la diritta via era smarrita.\"\n\nDante ha 35 anni (metà della vita secondo il Salmo). La selva simboleggia il peccato. Virgilio (la Ragione umana) lo guida attraverso Inferno e Purgatorio; Beatrice (la Grazia / Teologia) lo attende nel Paradiso.\n\nStruttura: 100 canti, terzine a rima incatenata (ABA BCB CDC…)." },
+  { topic:"cpp", keywords:["if","else","switch","condizione","condizionali c++"], context:"Condizionali in C++",
+    response:"if (condizione) {\n    // ...\n} else if (altra) {\n    // ...\n} else {\n    // ...\n}\n\nswitch (variabile) {\n    case 1: ... break;\n    case 2: ... break;\n    default: ...\n}\n\nOperatori: == != < > <= >= && || !" },
 
-  { topic:"letteratura", keywords:["romeo","giulietta","juliet","shakespeare","verona","montecchi","capuleti"], context:"Romeo e Giulietta",
-    response:"Tragedia dell'amore contrastato. Due famiglie rivali di Verona (Montecchi e Capuleti). I giovani si innamorano, si sposano in segreto, ma una serie di fatali malintesi li porta alla morte.\n\nTemi centrali: amore vs odio, destino, giovinezza, conciliazione attraverso il sacrificio.\n\nVerso celebre: \"O Romeo, Romeo, wherefore art thou Romeo?\"" },
+  { topic:"cpp", keywords:["for","while","ciclo","loop","cicli c++"], context:"Cicli in C++",
+    response:"for (int i = 0; i < 10; i++) {\n    cout << i << endl;\n}\n\nwhile (condizione) { ... }\n\ndo { ... } while (condizione);  // esegue almeno una volta\n\nRange-based for (C++11):\nfor (int n : numeri) {\n    cout << n;\n}" },
 
-  { topic:"letteratura", keywords:["leopard","infinito","ermo colle","semper caro","siepe"], context:"L'Infinito di Leopardi",
-    response:"\"Sempre caro mi fu quest'ermo colle,\ne questa siepe, che da tanta parte\ndell'ultimo orizzonte il guardo esclude...\"\n\nDalla limitazione dello sguardo (la siepe) nasce l'immaginazione di spazi infiniti e di silenzi sovrumani. L'idillio diventa esperienza metafisica: il piacere nasce dal contrasto tra finito e infinito, fino al dolce \"naufragar\" in quel mare." },
+  { topic:"cpp", keywords:["stl","standard template library","map","set"], context:"STL - Standard Template Library",
+    response:"Libreria standard molto potente.\n\nContenitori principali:\n• vector → array dinamico\n• list → lista doppiamente linkata\n• map → dizionario ordinato (chiave-valore)\n• unordered_map → hash map\n• set → insieme di elementi unici\n• stack / queue\n\nAlgoritmi: sort, find, binary_search, count...\n#include <algorithm>" },
 
-  { topic:"letteratura", keywords:["macbeth","shakespeare","ambizione","streghe"], context:"Macbeth",
-    response:"Tragedia dell'ambizione. Macbeth, spinto dalla profezia delle streghe e dalla moglie, uccide il re Duncan e prende il potere. Il senso di colpa e la paranoia lo consumano fino alla rovina.\n\nTemi: ambizione, destino vs libero arbitrio, apparenza e realtà, colpa e follia.\n\nCelebre: \"Life's but a walking shadow...\"" },
+  // ==================== HTML ====================
+  { topic:"html", keywords:["html","struttura","base","documento","doctype","pagina html"], context:"Struttura base di una pagina HTML",
+    response:"<!DOCTYPE html>\n<html lang=\"it\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Titolo della pagina</title>\n</head>\n<body>\n  <h1>Ciao mondo</h1>\n  <p>Questo è un paragrafo.</p>\n</body>\n</html>\n\nIl DOCTYPE dichiara che è HTML5." },
 
-  { topic:"letteratura", keywords:["promessi sposi","manzoni","renzo","lucia","don abbondio"], context:"I Promessi Sposi",
-    response:"Romanzo storico di Alessandro Manzoni. Racconta le vicende di Renzo e Lucia, due giovani promessi sposi ostacolati da Don Rodrigo nel Seicento lombardo.\n\nTemi: Provvidenza, giustizia, oppressione, fede, pestilenza.\nPersonaggi celebri: Don Abbondio, Fra Cristoforo, l'Innominato, la Monaca di Monza.\n\nIncipit: \"Quel ramo del lago di Como...\"" },
+  { topic:"html", keywords:["tag","elemento","h1","p","div","span","tag html"], context:"Tag principali HTML",
+    response:"Titoli: <h1> … <h6>\nParagrafo: <p>\nContenitori: <div> (blocco) e <span> (inline)\nLink: <a href=\"url\">testo</a>\nImmagine: <img src=\"foto.jpg\" alt=\"descrizione\">\nListe: <ul><li>…</li></ul>  o  <ol>\nGrassetto: <strong>  Corsivo: <em>\nLinea orizzontale: <hr>\nInterruzione: <br>" },
 
-  { topic:"letteratura", keywords:["orlando furioso","ariosto","angelica","ruggiero"], context:"Orlando Furioso",
-    response:"Poema cavalleresco di Ludovico Ariosto (1516-1532). Continua l'Orlando Innamorato del Boiardo.\n\nOrlando impazzisce per amore di Angelica. Intrecci di magia, guerre tra cristiani e saraceni, amori e avventure.\n\nStile ironico e sofisticato. Ottava rima. Uno dei massimi capolavori del Rinascimento italiano." },
+  { topic:"html", keywords:["form","input","button","formulario","form html"], context:"Form e input HTML",
+    response:"<form action=\"/invia\" method=\"POST\">\n  <label for=\"nome\">Nome:</label>\n  <input type=\"text\" id=\"nome\" name=\"nome\" required>\n\n  <input type=\"email\" name=\"email\">\n  <input type=\"password\" name=\"password\">\n  <input type=\"number\" min=\"0\" max=\"100\">\n  <input type=\"checkbox\">\n  <input type=\"radio\" name=\"sesso\">\n\n  <button type=\"submit\">Invia</button>\n</form>" },
 
-  // ========== FISICA ==========
-  { topic:"fisica", keywords:["ohm","legge di ohm","resistenza","corrente","tensione","volt","ampere"], context:"Legge di Ohm",
-    response:"V = R · I\n\n• V = differenza di potenziale (Volt)\n• I = intensità di corrente (Ampere)\n• R = resistenza (Ohm)\n\nForme equivalenti: I = V/R   e   R = V/I\n\nIn serie le resistenze si sommano.\nIn parallelo: 1/Rtot = 1/R1 + 1/R2 + …" },
+  { topic:"html", keywords:["semantico","header","footer","nav","main","section","article"], context:"HTML Semantico",
+    response:"Tag semantici danno significato al contenuto:\n\n<header> → intestazione\n<nav> → navigazione\n<main> → contenuto principale\n<section> → sezione tematica\n<article> → contenuto indipendente\n<aside> → contenuto correlato\n<footer> → piè di pagina\n\nAiutano SEO e accessibilità. Preferiscili ai semplici <div>." },
 
-  { topic:"fisica", keywords:["newton","principi della dinamica","forza","accelerazione","f=ma","inerzia"], context:"Principi di Newton",
-    response:"1° Principio (inerzia): un corpo resta in quiete o in moto rettilineo uniforme se la risultante delle forze è nulla.\n\n2° Principio: F = m · a\nLa forza è proporzionale all'accelerazione e ha la sua stessa direzione.\n\n3° Principio (azione e reazione): a ogni azione corrisponde una reazione uguale e contraria." },
+  { topic:"html", keywords:["attributo","class","id","src","href","attributi"], context:"Attributi HTML",
+    response:"Gli attributi forniscono informazioni aggiuntive.\n\nid=\"unico\" → identificatore univoco\nclass=\"bottone primario\" → una o più classi CSS\nhref → destinazione dei link\nsrc → sorgente di immagini/script\nalt → testo alternativo immagini\ntitle → tooltip\nplaceholder → testo grigio negli input\nrequired → campo obbligatorio\ndisabled → elemento disabilitato" },
 
-  { topic:"fisica", keywords:["energia","cinetica","potenziale","meccanica","conservazione","lavoro"], context:"Energia meccanica",
-    response:"Energia cinetica: Ec = ½ m v²\nEnergia potenziale gravitazionale: Ep = m g h\nEnergia meccanica: Em = Ec + Ep\n\nIn assenza di forze non conservative (attrito) l'energia meccanica si conserva.\n\nTeorema dell'energia cinetica: il lavoro della risultante delle forze è uguale alla variazione di energia cinetica." },
+  { topic:"html", keywords:["tabella","table","tr","td","th","tabelle"], context:"Tabelle HTML",
+    response:"<table>\n  <thead>\n    <tr>\n      <th>Nome</th>\n      <th>Età</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Marco</td>\n      <td>25</td>\n    </tr>\n  </tbody>\n</table>\n\n<th> = cella di intestazione\n<td> = cella dati\n<tr> = riga" },
 
-  { topic:"fisica", keywords:["velocità","accelerazione","moto","cinematica","spazio","tempo"], context:"Cinematica del punto",
-    response:"Velocità media: v = Δs / Δt\nAccelerazione media: a = Δv / Δt\n\nMoto rettilineo uniforme: s = s₀ + v t\nMoto uniformemente accelerato:\nv = v₀ + a t\ns = s₀ + v₀ t + ½ a t²\nv² = v₀² + 2 a (s - s₀)" },
+  // ==================== JAVASCRIPT ====================
+  { topic:"javascript", keywords:["javascript","js","variabile","let","const","var","variabili js"], context:"Variabili in JavaScript (let, const, var)",
+    response:"let eta = 25;          // può essere riassegnata\nconst PI = 3.14;       // non può essere riassegnata\nvar vecchio = true;    // vecchio stile, meglio evitarlo\n\nconst → usala di default\nlet → quando devi riassegnare\nvar → ha scope di funzione (problematiche), evita\n\nScope: let e const hanno block scope {}." },
 
-  { topic:"fisica", keywords:["pressione","pascal","forza","superficie","archimede"], context:"Pressione e principio di Archimede",
-    response:"Pressione: P = F / S  (Pascal = N/m²)\n\nPrincipio di Archimede: un corpo immerso in un fluido riceve una spinta dal basso verso l'alto uguale al peso del fluido spostato.\n\nS = ρ · V · g\n(ρ densità del fluido, V volume immerso)" },
+  { topic:"javascript", keywords:["dom","selezionare","queryselector","getelementbyid","selezionare elemento"], context:"Selezionare elementi del DOM",
+    response:"document.getElementById(\"mioId\")\ndocument.querySelector(\".miaClasse\")\ndocument.querySelectorAll(\"p\")\n\ndocument.getElementsByClassName(\"btn\")\ndocument.getElementsByTagName(\"div\")\n\nquerySelector usa selettori CSS (consigliato).\nquerySelectorAll restituisce una NodeList." },
 
-  // ========== CHIMICA ==========
-  { topic:"chimica", keywords:["bilancia","bilanciamento","reazione","stechiometria","reagenti","prodotti"], context:"Bilanciamento delle reazioni",
-    response:"Per bilanciare una reazione chimica:\n1. Scrivi le formule corrette\n2. Conta gli atomi di ogni elemento da entrambi i lati\n3. Aggiungi i coefficienti stechiometrici\n4. Non cambiare mai i pedici delle formule!\n\nEsempio:\nH₂ + O₂ → H₂O   diventa   2H₂ + O₂ → 2H₂O" },
+  { topic:"javascript", keywords:["evento","addEventListener","click","eventi","listener"], context:"Eventi in JavaScript",
+    response:"const bottone = document.querySelector(\"#btn\");\n\nbottone.addEventListener(\"click\", function() {\n  alert(\"Cliccato!\");\n});\n\n// oppure arrow function\nbottone.addEventListener(\"click\", () => {\n  console.log(\"Cliccato\");\n});\n\nEventi comuni: click, input, submit, keydown, mouseover, load, DOMContentLoaded" },
 
-  { topic:"chimica", keywords:["mole","avogadro","massa molare","n=m/m","numero di avogadro"], context:"Mole e massa molare",
-    response:"Una mole contiene Nₐ = 6,022 × 10²³ particelle (Numero di Avogadro).\n\nMassa molare M = massa di una mole (g/mol).\n\nn = m / M   (moli = massa in grammi / massa molare)\n\nPer i gas ideali in condizioni normali: 1 mole occupa 22,4 litri." },
+  { topic:"javascript", keywords:["funzione","arrow","=>","funzioni js","arrow function"], context:"Funzioni in JavaScript",
+    response:"// Dichiarazione classica\nfunction somma(a, b) {\n  return a + b;\n}\n\n// Function expression\nconst somma = function(a, b) {\n  return a + b;\n};\n\n// Arrow function (moderna)\nconst somma = (a, b) => a + b;\n\nconst saluta = nome => `Ciao ${nome}`;\nconst senzaParam = () => console.log(\"Ciao\");" },
 
-  { topic:"chimica", keywords:["ph","acido","base","neutralizzazione","idronio"], context:"pH e acidi/basi",
-    response:"pH = -log[H₃O⁺]\n\n• pH < 7 → soluzione acida\n• pH = 7 → neutra\n• pH > 7 → basica\n\nAcidi di Arrhenius liberano H⁺, basi liberano OH⁻.\nNeutralizzazione: acido + base → sale + acqua.\n\nGli indicatori cambiano colore in base al pH." },
+  { topic:"javascript", keywords:["array","push","map","filter","foreach","array js"], context:"Array in JavaScript",
+    response:"const numeri = [10, 20, 30, 40];\n\nnumeri.push(50);          // aggiunge in fondo\nnumeri.pop();             // rimuove l'ultimo\nnumeri.unshift(5);        // aggiunge all'inizio\nnumeri.shift();           // rimuove il primo\n\n// Metodi funzionali (molto usati)\nnumeri.map(n => n * 2)           // nuovo array trasformato\nnumeri.filter(n => n > 20)       // filtra\nnumeri.forEach(n => console.log(n))\nnumeri.find(n => n > 25)\nnumeri.includes(20)              // true/false" },
 
-  { topic:"chimica", keywords:["atomo","elettrone","protone","neutrone","numero atomico","massa atomica"], context:"Struttura dell'atomo",
-    response:"L'atomo è composto da:\n• Nucleo: protoni (+) e neutroni (0)\n• Nube elettronica: elettroni (-)\n\nNumero atomico Z = numero di protoni\nNumero di massa A = protoni + neutroni\n\nIn un atomo neutro: elettroni = protoni.\nIsotopi: stesso Z, diverso A." },
+  { topic:"javascript", keywords:["oggetto","object","chiave","oggetti js"], context:"Oggetti in JavaScript",
+    response:"const persona = {\n  nome: \"Anna\",\n  eta: 28,\n  saluta: function() {\n    return `Ciao, sono ${this.nome}`;\n  }\n};\n\n// Accesso\npersona.nome\npersona[\"eta\"]\n\n// Aggiungere proprietà\npersona.citta = \"Milano\";\n\n// Destructuring\nconst { nome, eta } = persona;" },
 
-  { topic:"chimica", keywords:["tavola periodica","gruppo","periodo","metalli","non metalli"], context:"Tavola periodica",
-    response:"Elementi ordinati per numero atomico crescente.\n\n• Periodi = righe orizzontali\n• Gruppi = colonne verticali (elementi con proprietà simili)\n\nMetalli a sinistra, non metalli a destra, semi-metalli lungo la diagonale.\nGas nobili: gruppo 18 (ottetto completo, molto stabili)." }
+  { topic:"javascript", keywords:["async","await","promise","fetch","asincrono","asincronia"], context:"Asincronia: Promise, async/await, fetch",
+    response:"// fetch restituisce una Promise\nfetch(\"https://api.example.com/dati\")\n  .then(res => res.json())\n  .then(data => console.log(data))\n  .catch(err => console.error(err));\n\n// Con async/await (più leggibile)\nasync function caricaDati() {\n  try {\n    const res = await fetch(\"https://api.example.com/dati\");\n    const data = await res.json();\n    console.log(data);\n  } catch (err) {\n    console.error(err);\n  }\n}" },
+
+  { topic:"javascript", keywords:["template","stringa","interpolazione","template literal"], context:"Template literals",
+    response:"Si usano i backtick ` `:\n\nconst nome = \"Luca\";\nconst eta = 30;\n\nconst messaggio = `Ciao, sono ${nome} e ho ${eta} anni.`;\n\nPermettono:\n• interpolazione ${espressione}\n• stringhe multilinea\n• espressioni complesse dentro ${}" },
+
+  { topic:"javascript", keywords:["json","parse","stringify"], context:"JSON in JavaScript",
+    response:"JSON = JavaScript Object Notation\n\n// Oggetto → stringa JSON\nconst persona = { nome: \"Anna\", eta: 28 };\nconst json = JSON.stringify(persona);\n\n// Stringa JSON → oggetto\nconst obj = JSON.parse(json);\n\nUsato costantemente per comunicare con le API." },
+
+  // Confronti
+  { topic:"informatica", keywords:["differenza python javascript","python vs js","python contro javascript"], context:"Python vs JavaScript",
+    response:"Python:\n• Sintassi più pulita e leggibile\n• Usato per data science, AI, backend, scripting\n• Indentazione obbligatoria\n• Tipizzazione dinamica\n\nJavaScript:\n• Linguaggio del web (browser + Node.js)\n• Event-driven e asincrono di natura\n• Unico linguaggio nativo nei browser\n• Molto flessibile (a volte troppo)\n\nEntrambi sono interpretati e multipiattaforma." },
+
+  { topic:"informatica", keywords:["compilato","interpretato","differenza c++ python","c++ vs python"], context:"Linguaggi compilati vs interpretati",
+    response:"C++ → compilato\nIl codice viene tradotto in linguaggio macchina prima dell'esecuzione. Più veloce, controllo della memoria, ma ciclo edit-compile-run più lungo.\n\nPython e JavaScript → interpretati\nEseguiti riga per riga da un interprete. Più lenti ma molto più produttivi e facili da debuggare.\n\nJavaScript nei browser moderni usa JIT compilation (via di mezzo)." }
 ];
 
 let customKB = JSON.parse(localStorage.getItem("dotai_kb") || "[]");
@@ -605,22 +589,54 @@ function hideTyping() {
   if (t) t.remove();
 }
 
+// ========== MOTORE PIÙ INTELLIGENTE ==========
+function detectLanguage(text) {
+  const lower = text.toLowerCase();
+  if (/\b(python|def |print\(|list comprehension|f\"|snake_case)\b/.test(lower) || lower.includes("python")) return "python";
+  if (/\b(c\+\+|cpp|puntatore|pointer|cout|cin|std::|nullptr|#include)\b/.test(lower)) return "cpp";
+  if (/\b(html|doctype|<div|<p>|<h1|tag html|formulario html)\b/.test(lower) || /<\/?[a-z][\s\S]*>/i.test(text)) return "html";
+  if (/\b(javascript|js\b|let |const |queryselector|addeventlistener|=>|document\.)\b/.test(lower)) return "javascript";
+  return null;
+}
+
 function score(text, entry) {
   const lower = text.toLowerCase();
   let s = 0;
-  entry.keywords.forEach(k => { if (lower.includes(k.toLowerCase())) s += 2; });
-  if (entry.context && lower.includes(entry.context.toLowerCase().slice(0,15))) s += 1;
+
+  // Keyword matching (più peso alle keyword lunghe)
+  entry.keywords.forEach(k => {
+    const key = k.toLowerCase();
+    if (lower.includes(key)) {
+      s += key.length > 4 ? 3 : 2;
+    }
+  });
+
+  // Match sul context
+  if (entry.context) {
+    const ctxWords = entry.context.toLowerCase().split(/\s+/);
+    ctxWords.forEach(w => {
+      if (w.length > 3 && lower.includes(w)) s += 1.2;
+    });
+  }
+
+  // Bonus forte se il linguaggio rilevato coincide col topic
+  const detected = detectLanguage(text);
+  if (detected && entry.topic === detected) s += 4;
+
+  // Bonus se il topic appare nel testo
+  if (lower.includes(entry.topic)) s += 2.5;
+
   return s;
 }
 
 function findLocal(text) {
   const all = [...CORE_KB, ...customKB];
-  return all
+  const scored = all
     .map(e => ({ entry: e, score: score(text, e) }))
-    .filter(x => x.score > 0)
-    .sort((a,b) => b.score - a.score)
-    .slice(0, 2)
-    .map(x => x.entry);
+    .filter(x => x.score > 1.5)
+    .sort((a,b) => b.score - a.score);
+
+  return scored.slice(0, 2).map(x => x.entry);
 }
 
 async function searchWeb(query) {
@@ -670,25 +686,25 @@ async function generate(userText) {
 
   if (/^(ciao|salve|hey|buongiorno|buonasera)\b/.test(lower)) {
     return {
-      text: "Ciao. Sono .AI\nSono fortemente addestrato su matematica, informatica, letteratura, fisica e chimica.\nSe non so qualcosa, cerco su internet.",
-      suggestions: ["Equazione di secondo grado", "Capitale del Giappone", "Monologo di Amleto"]
+      text: "Ciao.",
+      suggestions: []
     };
   }
 
   if (local.length > 0) {
     let text = `**${local[0].context}**\n\n${local[0].response}`;
-    if (local[1]) text += `\n\n—\nAnche rilevante: **${local[1].context}**`;
+    if (local[1] && local[1].topic === local[0].topic) {
+      text += `\n\n—\nAnche rilevante: **${local[1].context}**`;
+    }
     
-    const suggestions = local[0].topic === "matematica"
-      ? ["Altro esercizio simile", "Spiega più lentamente", "Fammi un esempio numerico"]
-      : local[0].topic === "letteratura"
-      ? ["Analizza il linguaggio", "Temi principali", "Contesto storico"]
-      : ["Approfondisci", "Esempio pratico"];
-    
-    return { text, suggestions, source: "conoscenza interna" };
+    return { 
+      text, 
+      suggestions: ["Fammi un esempio", "Approfondisci", "Errore comune"],
+      source: "conoscenza interna"
+    };
   }
 
-  // Cerca sul web
+  // Fallback web
   showTyping(true);
   const web = await searchWeb(userText);
   hideTyping();
@@ -696,14 +712,14 @@ async function generate(userText) {
   if (web) {
     return {
       text: `**${web.title}**\n\n${web.extract}`,
-      suggestions: ["Approfondisci", "Fammi un'altra domanda"],
+      suggestions: ["Approfondisci"],
       source: "ricerca web · " + web.url
     };
   }
 
   return {
-    text: "Non ho trovato informazioni sufficienti né nella mia conoscenza né su internet.\n\nPuoi riformulare la domanda oppure insegnarmi la risposta con **Addestra**.",
-    suggestions: ["Apri Addestra"]
+    text: "Non ho abbastanza informazioni su questo.\nPuoi insegnarmelo con **Addestra**.",
+    suggestions: []
   };
 }
 
@@ -749,12 +765,7 @@ document.getElementById("clearBtn").addEventListener("click", () => {
   chat.innerHTML = `
     <div class="welcome" id="welcome">
       <h1>.AI</h1>
-      <p>Chat ripulita. La conoscenza resta attiva.</p>
     </div>`;
-});
-
-document.querySelectorAll(".quick button").forEach(b => {
-  b.addEventListener("click", () => ask(b.dataset.q));
 });
 
 const modal = document.getElementById("trainModal");
@@ -778,7 +789,7 @@ document.getElementById("saveTrain").addEventListener("click", () => {
 
   customKB.push({
     topic,
-    keywords: keywords.length ? keywords : context.toLowerCase().split(/\s+/).slice(0, 6),
+    keywords: keywords.length ? keywords : context.toLowerCase().split(/\s+/).slice(0, 8),
     context,
     response
   });
