@@ -165,7 +165,7 @@ header {
 }
 .welcome p {
   font-size: 0.95rem;
-  max-width: 420px;
+  max-width: 440px;
   margin: 0 auto 28px;
   line-height: 1.5;
 }
@@ -367,13 +367,14 @@ header {
 <div class="chat" id="chat">
   <div class="welcome" id="welcome">
     <h1>.AI</h1>
-    <p>Tutor già addestrato su matematica, informatica, letteratura, fisica e chimica. Se non so qualcosa, cerco su internet.</p>
+    <p>Fortemente addestrato su matematica, informatica, letteratura, fisica e chimica. Se non so qualcosa, cerco su internet.</p>
     <div class="quick">
-      <button data-q="Risolvi: 2x + 5 = 17">Equazione</button>
-      <button data-q="Spiega le frazioni algebriche">Frazioni algebriche</button>
+      <button data-q="Risolvi: 2x² - 5x + 2 = 0">Equazione 2° grado</button>
+      <button data-q="Semplifica √72">Radicali</button>
       <button data-q="Monologo di Amleto">Shakespeare</button>
       <button data-q="Capitale del Giappone">Capitale Giappone</button>
       <button data-q="Legge di Ohm">Fisica</button>
+      <button data-q="Cos'è un algoritmo di ordinamento?">Informatica</button>
     </div>
   </div>
 </div>
@@ -430,44 +431,106 @@ header {
 
 <script>
 const CORE_KB = [
-  { topic:"matematica", keywords:["equazione","lineare","2x","primo grado"], context:"Equazioni di primo grado",
-    response:"Per risolvere ax + b = c:\n1. Isola la x: ax = c − b\n2. Dividi per a: x = (c − b)/a\n\nEsempio: 2x + 5 = 17 → 2x = 12 → x = 6\nVerifica sempre sostituendo." },
-  { topic:"matematica", keywords:["disequazione",">","<","≥","≤"], context:"Disequazioni",
-    response:"Procedi come per le equazioni. Attenzione: moltiplicando o dividendo per un numero negativo il verso si inverte.\n\nEsempio: −3x + 6 > 0 → −3x > −6 → x < 2" },
-  { topic:"matematica", keywords:["frazione","frazioni","semplifica"], context:"Frazioni",
-    response:"Somma/sottrazione: denominatore comune (mcm).\nProdotto: num×num / den×den.\nDivisione: moltiplica per il reciproco.\nSemplifica sempre con il MCD." },
-  { topic:"matematica", keywords:["frazione algebrica","frazioni algebriche"], context:"Frazioni algebriche",
-    response:"Quoziente di polinomi. C.E.: denominatore ≠ 0.\nScomponi, cancella fattori comuni.\nEsempio: (x²−9)/(x−3) = x+3  con x ≠ 3" },
-  { topic:"matematica", keywords:["radicale","radice","√","razionalizza"], context:"Radicali",
-    response:"√(a·b) = √a·√b\n√(a/b) = √a/√b\nSemplifica estraendo potenze perfette: √48 = 4√3\nRazionalizza moltiplicando per il coniugato." },
-  { topic:"matematica", keywords:["secondo grado","discriminante","Δ","ax²"], context:"Equazioni di secondo grado",
-    response:"ax² + bx + c = 0\nΔ = b² − 4ac\nΔ > 0 → due soluzioni: [−b ± √Δ]/(2a)\nΔ = 0 → soluzione doppia\nΔ < 0 → nessuna reale" },
-  { topic:"informatica", keywords:["algoritmo","ordinamento","sort","bubble","quick"], context:"Algoritmi di ordinamento",
-    response:"Bubble / Selection / Insertion → O(n²)\nMerge Sort → O(n log n), stabile\nQuick Sort → O(n log n) medio\nPer dati quasi ordinati usa Insertion." },
-  { topic:"informatica", keywords:["variabile","tipo","array","string"], context:"Variabili e tipi",
-    response:"Contenitore nominato per un valore.\nint/number, string, boolean, array, object.\nJS: let x = 5;\nPython: x = 5" },
-  { topic:"informatica", keywords:["ciclo","loop","for","while"], context:"Cicli",
-    response:"for → numero di iterazioni noto\nwhile → finché condizione vera\nfor...of / forEach → scorrere collezioni\nEvita loop infiniti." },
-  { topic:"letteratura", keywords:["amleto","hamlet","essere o non essere","shakespeare","monologo"], context:"Monologo di Amleto",
-    response:"\"To be, or not to be, that is the question…\"\nAmleto riflette su esistenza, suicidio e paura dell'ignoto dopo la morte. Punto più alto della sua crisi interiore." },
-  { topic:"letteratura", keywords:["dante","divina commedia","inferno","selva oscura"], context:"Divina Commedia",
-    response:"\"Nel mezzo del cammin di nostra vita / mi ritrovai per una selva oscura…\"\nDante a 35 anni, Virgilio (Ragione) lo guida. 100 canti, terzine a rima incatenata." },
-  { topic:"letteratura", keywords:["romeo","giulietta","juliet","shakespeare"], context:"Romeo e Giulietta",
-    response:"Tragedia dell'amore contrastato tra Montecchi e Capuleti. Temi: amore vs odio, destino, sacrificio. \"O Romeo, Romeo, wherefore art thou Romeo?\"" },
-  { topic:"letteratura", keywords:["leopard","infinito","ermo colle"], context:"L'Infinito di Leopardi",
-    response:"\"Sempre caro mi fu quest'ermo colle…\"\nDalla siepe che limita lo sguardo nasce l'esperienza dell'infinito. Il piacere del \"naufragar\" in quel mare." },
-  { topic:"fisica", keywords:["ohm","legge di ohm","resistenza","corrente"], context:"Legge di Ohm",
-    response:"V = R · I\nV in Volt, I in Ampere, R in Ohm.\nSerie: resistenze si sommano.\nParallelo: 1/Rtot = Σ 1/Ri" },
-  { topic:"fisica", keywords:["newton","forza","f=ma","accelerazione"], context:"Principi di Newton",
-    response:"1. Inerzia\n2. F = m · a\n3. Azione e reazione uguali e contrarie" },
-  { topic:"fisica", keywords:["energia","cinetica","potenziale"], context:"Energia meccanica",
-    response:"Ec = ½mv²\nEp = mgh\nEm = Ec + Ep (si conserva senza attrito)" },
-  { topic:"chimica", keywords:["bilancia","reazione","h2","o2","h2o"], context:"Bilanciamento",
-    response:"Conta gli atomi e aggiungi coefficienti.\nNon cambiare i pedici.\nEsempio: 2H₂ + O₂ → 2H₂O" },
-  { topic:"chimica", keywords:["mole","avogadro","massa molare"], context:"Mole",
-    response:"1 mole = 6,022×10²³ entità\nn = m / M\nGas ideali a c.n.: 22,4 L/mol" },
-  { topic:"chimica", keywords:["ph","acido","base"], context:"pH",
-    response:"pH = −log[H₃O⁺]\n<7 acido, =7 neutro, >7 basico\nNeutralizzazione: acido + base → sale + acqua" }
+  // ========== MATEMATICA ==========
+  { topic:"matematica", keywords:["equazione","lineare","primo grado","2x","ax+b"], context:"Equazioni di primo grado",
+    response:"Forma generale: ax + b = c\n\nPassaggi:\n1. Porta i termini con x a sinistra e i numeri a destra\n2. Isola la x: ax = c - b\n3. Dividi per a: x = (c - b)/a\n\nEsempio: 2x + 5 = 17\n2x = 12 → x = 6\n\nVerifica sempre sostituendo il valore trovato." },
+
+  { topic:"matematica", keywords:["disequazione","disuguaglianza",">","<","≥","≤","maggiore","minore"], context:"Disequazioni di primo grado",
+    response:"Si risolvono come le equazioni, ma con una regola fondamentale:\n\nQuando moltiplichi o dividi entrambi i membri per un numero NEGATIVO, il verso della disuguaglianza si INVERTE.\n\nEsempio: -3x + 6 > 0\n-3x > -6\n(divido per -3 e inverto) → x < 2\n\nLa soluzione si rappresenta su una retta orientata." },
+
+  { topic:"matematica", keywords:["frazione","frazioni","semplifica","numeratore","denominatore","mcd","mcm"], context:"Frazioni e operazioni",
+    response:"Operazioni fondamentali:\n\n• Somma/Sottrazione: porta al minimo comune multiplo (mcm) dei denominatori, poi opera sui numeratori.\n• Prodotto: (a/b) × (c/d) = (a×c)/(b×d)\n• Divisione: (a/b) ÷ (c/d) = (a/b) × (d/c)\n\nSemplifica sempre dividendo numeratore e denominatore per il loro MCD." },
+
+  { topic:"matematica", keywords:["frazione algebrica","frazioni algebriche","razionale","campo di esistenza","ce"], context:"Frazioni algebriche",
+    response:"Una frazione algebrica è il quoziente di due polinomi.\n\nCampo di Esistenza (C.E.): il denominatore deve essere diverso da zero.\n\nPer semplificare:\n1. Scomponi numeratore e denominatore in fattori\n2. Cancella i fattori comuni\n3. Indica sempre il C.E.\n\nEsempio:\n(x² - 9)/(x - 3) = [(x-3)(x+3)]/(x-3) = x + 3\ncon x ≠ 3" },
+
+  { topic:"matematica", keywords:["radicale","radice","√","radice quadrata","semplifica radicale","razionalizza"], context:"Radicali",
+    response:"Proprietà importanti:\n√(a·b) = √a · √b\n√(a/b) = √a / √b\n(ⁿ√a)ᵐ = ⁿ√(aᵐ)\n\nPer semplificare: estrai i fattori che sono potenze perfette.\n√72 = √(36·2) = 6√2\n√48 = √(16·3) = 4√3\n\nRazionalizzazione: elimina i radicali dal denominatore moltiplicando per il coniugato o per la radice opportuna." },
+
+  { topic:"matematica", keywords:["secondo grado","equazione di secondo grado","quadratic","discriminante","delta","Δ","ax²"], context:"Equazioni di secondo grado",
+    response:"Forma: ax² + bx + c = 0  (a ≠ 0)\n\nDiscriminante: Δ = b² - 4ac\n\n• Δ > 0 → due soluzioni reali distinte\n  x = [-b ± √Δ] / (2a)\n• Δ = 0 → una soluzione doppia\n  x = -b / (2a)\n• Δ < 0 → nessuna soluzione reale\n\nSomma delle radici = -b/a\nProdotto delle radici = c/a\n\nEsempio: 2x² - 5x + 2 = 0\nΔ = 25 - 16 = 9\nx = [5 ± 3]/4 → x₁ = 2 , x₂ = 1/2" },
+
+  { topic:"matematica", keywords:["sistema","sistemi di equazioni","due equazioni","sostituzione","confronto","riduzione"], context:"Sistemi di equazioni lineari",
+    response:"Metodi principali per sistemi 2×2:\n\n1. Sostituzione: ricava un'incognita da un'equazione e sostituiscila nell'altra.\n2. Confronto: ricava la stessa incognita da entrambe e uguaglia.\n3. Riduzione (addizione/sottrazione): moltiplica per coefficienti opportuni e somma/sottrai per eliminare un'incognita.\n\nEsempio:\n{ 2x + y = 5\n{ x - y = 1\n\nDal secondo: x = y + 1\nSostituisco: 2(y+1) + y = 5 → 3y = 3 → y = 1 → x = 2" },
+
+  { topic:"matematica", keywords:["potenza","potenze","esponente","proprietà delle potenze"], context:"Proprietà delle potenze",
+    response:"aᵐ · aⁿ = aᵐ⁺ⁿ\naᵐ / aⁿ = aᵐ⁻ⁿ\n(aᵐ)ⁿ = aᵐⁿ\n(a·b)ⁿ = aⁿ · bⁿ\n(a/b)ⁿ = aⁿ / bⁿ\na⁰ = 1 (a ≠ 0)\na⁻ⁿ = 1/aⁿ\n\nAttenzione: (a+b)ⁿ NON è uguale ad aⁿ + bⁿ." },
+
+  { topic:"matematica", keywords:["percentuale","percentuali","sconto","aumento","%"], context:"Percentuali",
+    response:"x% di N = (x/100) · N\n\nAumento del x%: nuovo valore = N · (1 + x/100)\nSconto del x%: nuovo valore = N · (1 - x/100)\n\nPer trovare quale percentuale è A di B: (A/B) · 100\n\nEsempio: sconto del 20% su 80€ → 80 · 0,8 = 64€" },
+
+  // ========== INFORMATICA ==========
+  { topic:"informatica", keywords:["algoritmo","ordinamento","sort","bubble","quick","merge","insertion"], context:"Algoritmi di ordinamento",
+    response:"Complessità temporale (caso medio):\n\n• Bubble Sort → O(n²) — semplice ma lento\n• Selection Sort → O(n²)\n• Insertion Sort → O(n²) — ottimo su dati quasi ordinati\n• Merge Sort → O(n log n) — stabile, divide et impera\n• Quick Sort → O(n log n) medio, O(n²) peggiore — molto usato in pratica\n\nPer grandi quantità di dati preferisci Merge o Quick." },
+
+  { topic:"informatica", keywords:["variabile","tipo di dato","int","string","boolean","array","oggetto"], context:"Variabili e tipi di dato",
+    response:"Una variabile è un contenitore nominato che memorizza un valore.\n\nTipi comuni:\n• number / int / float → numeri\n• string → testo\n• boolean → true / false\n• array / list → collezione ordinata\n• object / dict → coppie chiave-valore\n\nEsempi:\nJavaScript → let x = 5; const nome = \"Mario\";\nPython → x = 5; nome = \"Mario\"" },
+
+  { topic:"informatica", keywords:["ciclo","loop","for","while","foreach","iterazione"], context:"Cicli",
+    response:"I cicli ripetono un blocco di codice.\n\n• for → quando conosci il numero di ripetizioni\n• while → ripete finché una condizione è vera\n• for...of / forEach → per scorrere array e collezioni\n\nAttenzione ai loop infiniti: assicurati sempre che la condizione possa diventare falsa." },
+
+  { topic:"informatica", keywords:["funzione","def","function","parametro","return","metodo"], context:"Funzioni",
+    response:"Una funzione è un blocco di codice riutilizzabile che svolge un compito specifico.\n\nPuò ricevere parametri e restituire un valore con return.\n\nEsempio JavaScript:\nfunction somma(a, b) {\n  return a + b;\n}\n\nEsempio Python:\ndef somma(a, b):\n    return a + b" },
+
+  { topic:"informatica", keywords:["if","else","condizione","branch","selezione"], context:"Strutture condizionali",
+    response:"Permettono di eseguire codice solo se una condizione è vera.\n\nif (condizione) {\n  // eseguito se vera\n} else if (altra) {\n  // ...\n} else {\n  // altrimenti\n}\n\nGli operatori di confronto: == != > < >= <=\nOperatori logici: && (and)  || (or)  ! (not)" },
+
+  { topic:"informatica", keywords:["array","lista","vettore","indice"], context:"Array / Liste",
+    response:"Struttura dati che contiene una sequenza ordinata di elementi.\n\nGli indici partono da 0.\n\nOperazioni comuni:\n• accesso: arr[i]\n• lunghezza: arr.length / len(arr)\n• aggiunta: push / append\n• rimozione: pop / splice\n\nEsempio: let numeri = [10, 20, 30]; → numeri[1] vale 20" },
+
+  // ========== LETTERATURA ==========
+  { topic:"letteratura", keywords:["amleto","hamlet","essere o non essere","to be or not to be","shakespeare","monologo"], context:"Monologo di Amleto",
+    response:"Il monologo più famoso di Shakespeare (Amleto, Atto III, Scena I):\n\n\"To be, or not to be, that is the question:\nWhether 'tis nobler in the mind to suffer\nThe slings and arrows of outrageous fortune,\nOr to take arms against a sea of troubles...\"\n\nAmleto riflette sul senso dell'esistenza, sul suicidio e sulla paura di ciò che viene dopo la morte. È il momento culminante della sua crisi interiore e uno dei testi più profondi sulla condizione umana." },
+
+  { topic:"letteratura", keywords:["dante","divina commedia","inferno","selva oscura","virgilio","beatrice"], context:"Divina Commedia - Inferno",
+    response:"Incipit celeberrimo:\n\"Nel mezzo del cammin di nostra vita\nmi ritrovai per una selva oscura,\nché la diritta via era smarrita.\"\n\nDante ha 35 anni (metà della vita secondo il Salmo). La selva simboleggia il peccato. Virgilio (la Ragione umana) lo guida attraverso Inferno e Purgatorio; Beatrice (la Grazia / Teologia) lo attende nel Paradiso.\n\nStruttura: 100 canti, terzine a rima incatenata (ABA BCB CDC…)." },
+
+  { topic:"letteratura", keywords:["romeo","giulietta","juliet","shakespeare","verona","montecchi","capuleti"], context:"Romeo e Giulietta",
+    response:"Tragedia dell'amore contrastato. Due famiglie rivali di Verona (Montecchi e Capuleti). I giovani si innamorano, si sposano in segreto, ma una serie di fatali malintesi li porta alla morte.\n\nTemi centrali: amore vs odio, destino, giovinezza, conciliazione attraverso il sacrificio.\n\nVerso celebre: \"O Romeo, Romeo, wherefore art thou Romeo?\"" },
+
+  { topic:"letteratura", keywords:["leopard","infinito","ermo colle","semper caro","siepe"], context:"L'Infinito di Leopardi",
+    response:"\"Sempre caro mi fu quest'ermo colle,\ne questa siepe, che da tanta parte\ndell'ultimo orizzonte il guardo esclude...\"\n\nDalla limitazione dello sguardo (la siepe) nasce l'immaginazione di spazi infiniti e di silenzi sovrumani. L'idillio diventa esperienza metafisica: il piacere nasce dal contrasto tra finito e infinito, fino al dolce \"naufragar\" in quel mare." },
+
+  { topic:"letteratura", keywords:["macbeth","shakespeare","ambizione","streghe"], context:"Macbeth",
+    response:"Tragedia dell'ambizione. Macbeth, spinto dalla profezia delle streghe e dalla moglie, uccide il re Duncan e prende il potere. Il senso di colpa e la paranoia lo consumano fino alla rovina.\n\nTemi: ambizione, destino vs libero arbitrio, apparenza e realtà, colpa e follia.\n\nCelebre: \"Life's but a walking shadow...\"" },
+
+  { topic:"letteratura", keywords:["promessi sposi","manzoni","renzo","lucia","don abbondio"], context:"I Promessi Sposi",
+    response:"Romanzo storico di Alessandro Manzoni. Racconta le vicende di Renzo e Lucia, due giovani promessi sposi ostacolati da Don Rodrigo nel Seicento lombardo.\n\nTemi: Provvidenza, giustizia, oppressione, fede, pestilenza.\nPersonaggi celebri: Don Abbondio, Fra Cristoforo, l'Innominato, la Monaca di Monza.\n\nIncipit: \"Quel ramo del lago di Como...\"" },
+
+  { topic:"letteratura", keywords:["orlando furioso","ariosto","angelica","ruggiero"], context:"Orlando Furioso",
+    response:"Poema cavalleresco di Ludovico Ariosto (1516-1532). Continua l'Orlando Innamorato del Boiardo.\n\nOrlando impazzisce per amore di Angelica. Intrecci di magia, guerre tra cristiani e saraceni, amori e avventure.\n\nStile ironico e sofisticato. Ottava rima. Uno dei massimi capolavori del Rinascimento italiano." },
+
+  // ========== FISICA ==========
+  { topic:"fisica", keywords:["ohm","legge di ohm","resistenza","corrente","tensione","volt","ampere"], context:"Legge di Ohm",
+    response:"V = R · I\n\n• V = differenza di potenziale (Volt)\n• I = intensità di corrente (Ampere)\n• R = resistenza (Ohm)\n\nForme equivalenti: I = V/R   e   R = V/I\n\nIn serie le resistenze si sommano.\nIn parallelo: 1/Rtot = 1/R1 + 1/R2 + …" },
+
+  { topic:"fisica", keywords:["newton","principi della dinamica","forza","accelerazione","f=ma","inerzia"], context:"Principi di Newton",
+    response:"1° Principio (inerzia): un corpo resta in quiete o in moto rettilineo uniforme se la risultante delle forze è nulla.\n\n2° Principio: F = m · a\nLa forza è proporzionale all'accelerazione e ha la sua stessa direzione.\n\n3° Principio (azione e reazione): a ogni azione corrisponde una reazione uguale e contraria." },
+
+  { topic:"fisica", keywords:["energia","cinetica","potenziale","meccanica","conservazione","lavoro"], context:"Energia meccanica",
+    response:"Energia cinetica: Ec = ½ m v²\nEnergia potenziale gravitazionale: Ep = m g h\nEnergia meccanica: Em = Ec + Ep\n\nIn assenza di forze non conservative (attrito) l'energia meccanica si conserva.\n\nTeorema dell'energia cinetica: il lavoro della risultante delle forze è uguale alla variazione di energia cinetica." },
+
+  { topic:"fisica", keywords:["velocità","accelerazione","moto","cinematica","spazio","tempo"], context:"Cinematica del punto",
+    response:"Velocità media: v = Δs / Δt\nAccelerazione media: a = Δv / Δt\n\nMoto rettilineo uniforme: s = s₀ + v t\nMoto uniformemente accelerato:\nv = v₀ + a t\ns = s₀ + v₀ t + ½ a t²\nv² = v₀² + 2 a (s - s₀)" },
+
+  { topic:"fisica", keywords:["pressione","pascal","forza","superficie","archimede"], context:"Pressione e principio di Archimede",
+    response:"Pressione: P = F / S  (Pascal = N/m²)\n\nPrincipio di Archimede: un corpo immerso in un fluido riceve una spinta dal basso verso l'alto uguale al peso del fluido spostato.\n\nS = ρ · V · g\n(ρ densità del fluido, V volume immerso)" },
+
+  // ========== CHIMICA ==========
+  { topic:"chimica", keywords:["bilancia","bilanciamento","reazione","stechiometria","reagenti","prodotti"], context:"Bilanciamento delle reazioni",
+    response:"Per bilanciare una reazione chimica:\n1. Scrivi le formule corrette\n2. Conta gli atomi di ogni elemento da entrambi i lati\n3. Aggiungi i coefficienti stechiometrici\n4. Non cambiare mai i pedici delle formule!\n\nEsempio:\nH₂ + O₂ → H₂O   diventa   2H₂ + O₂ → 2H₂O" },
+
+  { topic:"chimica", keywords:["mole","avogadro","massa molare","n=m/m","numero di avogadro"], context:"Mole e massa molare",
+    response:"Una mole contiene Nₐ = 6,022 × 10²³ particelle (Numero di Avogadro).\n\nMassa molare M = massa di una mole (g/mol).\n\nn = m / M   (moli = massa in grammi / massa molare)\n\nPer i gas ideali in condizioni normali: 1 mole occupa 22,4 litri." },
+
+  { topic:"chimica", keywords:["ph","acido","base","neutralizzazione","idronio"], context:"pH e acidi/basi",
+    response:"pH = -log[H₃O⁺]\n\n• pH < 7 → soluzione acida\n• pH = 7 → neutra\n• pH > 7 → basica\n\nAcidi di Arrhenius liberano H⁺, basi liberano OH⁻.\nNeutralizzazione: acido + base → sale + acqua.\n\nGli indicatori cambiano colore in base al pH." },
+
+  { topic:"chimica", keywords:["atomo","elettrone","protone","neutrone","numero atomico","massa atomica"], context:"Struttura dell'atomo",
+    response:"L'atomo è composto da:\n• Nucleo: protoni (+) e neutroni (0)\n• Nube elettronica: elettroni (-)\n\nNumero atomico Z = numero di protoni\nNumero di massa A = protoni + neutroni\n\nIn un atomo neutro: elettroni = protoni.\nIsotopi: stesso Z, diverso A." },
+
+  { topic:"chimica", keywords:["tavola periodica","gruppo","periodo","metalli","non metalli"], context:"Tavola periodica",
+    response:"Elementi ordinati per numero atomico crescente.\n\n• Periodi = righe orizzontali\n• Gruppi = colonne verticali (elementi con proprietà simili)\n\nMetalli a sinistra, non metalli a destra, semi-metalli lungo la diagonale.\nGas nobili: gruppo 18 (ottetto completo, molto stabili)." }
 ];
 
 let customKB = JSON.parse(localStorage.getItem("dotai_kb") || "[]");
@@ -562,7 +625,6 @@ function findLocal(text) {
 
 async function searchWeb(query) {
   try {
-    // Prima cerca su Wikipedia italiana
     let searchUrl = `https://it.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=5&namespace=0&format=json&origin=*`;
     let searchRes = await fetch(searchUrl);
     let searchData = await searchRes.json();
@@ -573,7 +635,6 @@ async function searchWeb(query) {
     if (searchData[1] && searchData[1].length > 0) {
       title = searchData[1][0];
     } else {
-      // Fallback inglese
       searchUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=5&namespace=0&format=json&origin=*`;
       searchRes = await fetch(searchUrl);
       searchData = await searchRes.json();
@@ -607,29 +668,27 @@ async function generate(userText) {
   const local = findLocal(userText);
   const lower = userText.toLowerCase();
 
-  // Saluti
   if (/^(ciao|salve|hey|buongiorno|buonasera)\b/.test(lower)) {
     return {
-      text: "Ciao. Sono .AI\nPosso aiutarti con matematica, informatica, letteratura, fisica e chimica.\nSe non so qualcosa, cerco su internet.",
-      suggestions: ["Equazione di secondo grado", "Capitale del Giappone", "Legge di Ohm"]
+      text: "Ciao. Sono .AI\nSono fortemente addestrato su matematica, informatica, letteratura, fisica e chimica.\nSe non so qualcosa, cerco su internet.",
+      suggestions: ["Equazione di secondo grado", "Capitale del Giappone", "Monologo di Amleto"]
     };
   }
 
-  // Conoscenza locale
   if (local.length > 0) {
     let text = `**${local[0].context}**\n\n${local[0].response}`;
     if (local[1]) text += `\n\n—\nAnche rilevante: **${local[1].context}**`;
     
     const suggestions = local[0].topic === "matematica"
-      ? ["Altro esercizio simile", "Spiega più lentamente"]
+      ? ["Altro esercizio simile", "Spiega più lentamente", "Fammi un esempio numerico"]
       : local[0].topic === "letteratura"
-      ? ["Analizza il linguaggio", "Temi principali"]
+      ? ["Analizza il linguaggio", "Temi principali", "Contesto storico"]
       : ["Approfondisci", "Esempio pratico"];
     
     return { text, suggestions, source: "conoscenza interna" };
   }
 
-  // Nessuna conoscenza locale → cerca su internet
+  // Cerca sul web
   showTyping(true);
   const web = await searchWeb(userText);
   hideTyping();
@@ -644,7 +703,7 @@ async function generate(userText) {
 
   return {
     text: "Non ho trovato informazioni sufficienti né nella mia conoscenza né su internet.\n\nPuoi riformulare la domanda oppure insegnarmi la risposta con **Addestra**.",
-    suggestions: ["Apri Addestra", "Prova con un argomento di matematica"]
+    suggestions: ["Apri Addestra"]
   };
 }
 
