@@ -49,6 +49,13 @@ header {
 .header-actions {
   display: flex;
   gap: 8px;
+  align-items: center;
+}
+
+.status {
+  font-size: 0.78rem;
+  color: var(--text2);
+  margin-right: 8px;
 }
 
 .btn {
@@ -268,9 +275,6 @@ header {
   outline: none;
 }
 .form-group textarea { min-height: 90px; resize: vertical; }
-.form-group select:focus,
-.form-group textarea:focus,
-.form-group input:focus { border-color: #999; }
 
 .modal-actions {
   display: flex;
@@ -340,6 +344,7 @@ header {
 <header>
   <div class="logo">.AI</div>
   <div class="header-actions">
+    <span class="status" id="modelStatus">Controllo modello…</span>
     <button class="btn" id="clearBtn">Pulisci</button>
     <button class="btn primary" id="trainBtn">Addestra</button>
   </div>
@@ -363,7 +368,7 @@ header {
 <div class="modal-overlay" id="trainModal">
   <div class="modal">
     <h2>Addestra</h2>
-    <p class="sub">Incolla un esercizio o un pezzo di codice e dimmi la risposta/spiegazione corretta.</p>
+    <p class="sub">Incolla un esercizio o un pezzo di codice e dimmi la risposta corretta.</p>
 
     <div class="form-group">
       <label>Materia</label>
@@ -403,86 +408,41 @@ header {
 
 <script>
 const CORE_KB = [
-  // ==================== PYTHON ====================
-  { topic:"python", keywords:["python","variabile python","dichiarare variabile python","variabili in python"], context:"Variabili in Python",
-    response:"In Python non serve dichiarare il tipo. Basta assegnare:\n\nnome = \"Marco\"\neta = 25\naltezza = 1.78\npieno = True\n\nPython è dinamicamente tipizzato.\nPer vedere il tipo: type(variabile)\n\nConvenzione: snake_case (nome_utente)." },
-
-  { topic:"python", keywords:["lista python","list python","append","liste in python","array python"], context:"Liste in Python",
-    response:"Le liste sono ordinate, mutabili e possono contenere tipi diversi.\n\nnumeri = [10, 20, 30, 40]\n\nOperazioni comuni:\n• numeri.append(50)      → aggiunge in fondo\n• numeri.insert(1, 15)   → inserisce all'indice\n• numeri.pop()           → rimuove e restituisce l'ultimo\n• numeri.remove(20)      → rimuove il primo 20\n• len(numeri)            → lunghezza\n• numeri[1:3]            → slicing [20, 30]\n• 20 in numeri           → True/False" },
-
-  { topic:"python", keywords:["dizionario python","dict","dizionari in python"], context:"Dizionari in Python",
-    response:"I dizionari memorizzano coppie chiave-valore.\n\npersona = {\n  \"nome\": \"Anna\",\n  \"eta\": 28,\n  \"citta\": \"Roma\"\n}\n\nAccesso: persona[\"nome\"]  o  persona.get(\"nome\")\nAggiungere/modificare: persona[\"lavoro\"] = \"Ingegnere\"\nRimuovere: del persona[\"eta\"]  o  persona.pop(\"eta\")" },
-
-  { topic:"python", keywords:["funzione python","def ","funzioni in python"], context:"Funzioni in Python",
-    response:"Si definiscono con def:\n\ndef somma(a, b):\n    return a + b\n\nrisultato = somma(3, 5)   # 8\n\nParametri di default:\ndef saluta(nome=\"Ospite\"):\n    print(f\"Ciao {nome}\")" },
-
-  { topic:"python", keywords:["ciclo python","for python","while python","range("], context:"Cicli in Python",
-    response:"for i in range(5):\n    print(i)\n\nfor frutto in [\"mela\", \"banana\"]:\n    print(frutto)\n\nwhile contatore < 5:\n    print(contatore)\n    contatore += 1" },
-
-  { topic:"python", keywords:["if python","elif","condizione python"], context:"Condizionali in Python",
-    response:"if condizione:\n    # codice\nelif altra_condizione:\n    # codice\nelse:\n    # codice\n\nOperatori: == != < > <= >= and or not" },
-
-  { topic:"python", keywords:["classe python","__init__","self.","oop python"], context:"Classi e oggetti in Python",
-    response:"class Persona:\n    def __init__(self, nome, eta):\n        self.nome = nome\n        self.eta = eta\n\n    def saluta(self):\n        print(f\"Ciao, sono {self.nome}\")\n\np1 = Persona(\"Luca\", 30)\np1.saluta()" },
-
-  { topic:"python", keywords:["list comprehension","comprehension python"], context:"List Comprehension",
-    response:"quadrati = [x**2 for x in range(10)]\npari = [x for x in range(20) if x % 2 == 0]" },
-
-  // ==================== C++ ====================
-  { topic:"cpp", keywords:["c++","cpp","variabile c++","int ","double "], context:"Variabili in C++",
-    response:"In C++ il tipo va dichiarato:\n\nint eta = 25;\ndouble altezza = 1.78;\nchar iniziale = 'M';\nbool maggiore = true;\nstd::string nome = \"Marco\";\n\nCostanti: const int MAX = 100;" },
-
-  { topic:"cpp", keywords:["puntatore","pointer","puntatori c++","nullptr"], context:"Puntatori in C++",
-    response:"int x = 10;\nint* ptr = &x;     // ptr contiene l'indirizzo di x\n\nstd::cout << *ptr; // 10\n*ptr = 20;         // modifica x\n\n& → indirizzo\n* → dereferenziamento" },
-
-  { topic:"cpp", keywords:["vector c++","std::vector","array c++"], context:"Array e vector in C++",
-    response:"Array classico:\nint numeri[5] = {10, 20, 30, 40, 50};\n\nvector (consigliato):\n#include <vector>\nstd::vector<int> numeri = {10, 20, 30};\nnumeri.push_back(40);" },
-
-  { topic:"cpp", keywords:["classe c++","class ","public:","private:"], context:"Classi in C++",
-    response:"class Persona {\nprivate:\n    std::string nome;\n    int eta;\npublic:\n    Persona(std::string n, int e) : nome(n), eta(e) {}\n    void saluta() {\n        std::cout << \"Ciao, sono \" << nome;\n    }\n};" },
-
-  { topic:"cpp", keywords:["cout","cin","iostream"], context:"Input/Output in C++",
-    response:"#include <iostream>\nusing namespace std;\n\ncout << \"Ciao mondo\" << endl;\n\nint eta;\ncin >> eta;" },
-
-  // ==================== HTML ====================
-  { topic:"html", keywords:["html","struttura html","doctype","pagina html"], context:"Struttura base di una pagina HTML",
-    response:"<!DOCTYPE html>\n<html lang=\"it\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Titolo</title>\n</head>\n<body>\n  <h1>Ciao mondo</h1>\n</body>\n</html>" },
-
-  { topic:"html", keywords:["tag html","elementi html","h1","div","span"], context:"Tag principali HTML",
-    response:"Titoli: <h1> … <h6>\nParagrafo: <p>\nContenitori: <div> (blocco) e <span> (inline)\nLink: <a href=\"url\">testo</a>\nImmagine: <img src=\"foto.jpg\" alt=\"descrizione\">\nListe: <ul><li>…</li></ul> o <ol>\nGrassetto: <strong>  Corsivo: <em>" },
-
-  { topic:"html", keywords:["form html","input html","formulario"], context:"Form e input HTML",
-    response:"<form action=\"/invia\" method=\"POST\">\n  <label for=\"nome\">Nome:</label>\n  <input type=\"text\" id=\"nome\" name=\"nome\" required>\n  <button type=\"submit\">Invia</button>\n</form>" },
-
-  { topic:"html", keywords:["html semantico","header","footer","nav","main","section"], context:"HTML Semantico",
-    response:"<header> → intestazione\n<nav> → navigazione\n<main> → contenuto principale\n<section> → sezione\n<article> → contenuto indipendente\n<footer> → piè di pagina" },
-
-  // ==================== JAVASCRIPT ====================
-  { topic:"javascript", keywords:["javascript","js","let ","const ","var "], context:"Variabili in JavaScript",
-    response:"let eta = 25;          // può essere riassegnata\nconst PI = 3.14;       // non può essere riassegnata\nvar vecchio = true;    // meglio evitarlo\n\nUsa const di default, let quando serve riassegnare." },
-
-  { topic:"javascript", keywords:["dom","queryselector","getelementbyid","selezionare elemento"], context:"Selezionare elementi del DOM",
-    response:"document.getElementById(\"mioId\")\ndocument.querySelector(\".miaClasse\")\ndocument.querySelectorAll(\"p\")\n\nquerySelector usa selettori CSS (consigliato)." },
-
-  { topic:"javascript", keywords:["addeventlistener","evento js","click js"], context:"Eventi in JavaScript",
-    response:"const bottone = document.querySelector(\"#btn\");\n\nbottone.addEventListener(\"click\", () => {\n  console.log(\"Cliccato\");\n});" },
-
-  { topic:"javascript", keywords:["arrow function","=>","funzione js"], context:"Funzioni in JavaScript",
-    response:"function somma(a, b) {\n  return a + b;\n}\n\nconst somma = (a, b) => a + b;\nconst saluta = nome => `Ciao ${nome}`;" },
-
-  { topic:"javascript", keywords:["array js","map(","filter(","foreach"], context:"Array in JavaScript",
-    response:"const numeri = [10, 20, 30, 40];\n\nnumeri.push(50);\nnumeri.map(n => n * 2)\nnumeri.filter(n => n > 20)\nnumeri.forEach(n => console.log(n))" },
-
-  { topic:"javascript", keywords:["async","await","fetch(","promise"], context:"Asincronia in JavaScript",
-    response:"async function caricaDati() {\n  try {\n    const res = await fetch(\"https://api.example.com/dati\");\n    const data = await res.json();\n    console.log(data);\n  } catch (err) {\n    console.error(err);\n  }\n}" }
+  { topic:"python", keywords:["python","variabile python","liste python","def ","list comprehension"], context:"Python",
+    response:"Python è un linguaggio interpretato, dinamicamente tipizzato.\n\nVariabili: x = 5\nListe: numeri = [1, 2, 3] → .append(), .pop(), slicing\nFunzioni: def nome(param):\nDizionari: {\"chiave\": valore}\nCicli: for i in range(10) / while\nClassi: class Nome: def __init__(self): ..." },
+  { topic:"cpp", keywords:["c++","cpp","puntatore","vector","cout"], context:"C++",
+    response:"C++ è compilato e staticamente tipizzato.\n\nint x = 10;\nint* ptr = &x;\nstd::vector<int> v = {1,2,3};\n#include <iostream>\nstd::cout << \"Ciao\";\nClassi con public/private." },
+  { topic:"html", keywords:["html","doctype","tag html","form html"], context:"HTML",
+    response:"Struttura base:\n<!DOCTYPE html>\n<html>\n<head><title></title></head>\n<body>\n  <h1>, <p>, <div>, <a>, <img>, <form>, <input>\n</body>\n</html>\n\nTag semantici: header, nav, main, section, footer." },
+  { topic:"javascript", keywords:["javascript","js","let ","const ","queryselector","addeventlistener","=>"], context:"JavaScript",
+    response:"let / const / var\ndocument.querySelector(\".classe\")\nelement.addEventListener(\"click\", () => {})\nArray: .map() .filter() .forEach()\nasync/await + fetch\nTemplate literals: `Ciao ${nome}`" }
 ];
 
 let customKB = JSON.parse(localStorage.getItem("dotai_kb") || "[]");
 let messages = [];
+let ollamaAvailable = false;
+let currentModel = "qwen2.5"; // puoi cambiarlo in llama3.2, phi3, gemma2, deepseek-coder ecc.
 
 const chat = document.getElementById("chat");
 const input = document.getElementById("userInput");
 const sendBtn = document.getElementById("sendBtn");
+const modelStatus = document.getElementById("modelStatus");
+
+async function checkOllama() {
+  try {
+    const res = await fetch("http://localhost:11434/api/tags", { method: "GET" });
+    if (res.ok) {
+      ollamaAvailable = true;
+      modelStatus.textContent = "Ollama attivo";
+      modelStatus.style.color = "#16a34a";
+      return true;
+    }
+  } catch (e) {}
+  ollamaAvailable = false;
+  modelStatus.textContent = "Solo locale + web";
+  modelStatus.style.color = "#666";
+  return false;
+}
 
 function updateKbUI() {
   document.getElementById("kbCount").textContent = customKB.length;
@@ -538,7 +498,7 @@ function showTyping(searching = false) {
   div.innerHTML = `
     <div class="bubble">
       <div class="typing"><span></span><span></span><span></span></div>
-      ${searching ? '<div class="searching">Cerco su internet…</div>' : ''}
+      ${searching ? '<div class="searching">Cerco…</div>' : ''}
     </div>`;
   chat.appendChild(div);
   chat.scrollTop = chat.scrollHeight;
@@ -549,69 +509,61 @@ function hideTyping() {
   if (t) t.remove();
 }
 
-// ========== RICONOSCIMENTO INTENT ==========
 function isGreeting(text) {
   const t = text.toLowerCase().trim();
-  return /^(ciao|salve|hey|hola|buongiorno|buonasera|buonanotte|hello|hi)\b/.test(t) ||
-         /^(ciao|salve|hey)[\s!?.]*$/.test(t);
+  return /^(ciao|salve|hey|hola|buongiorno|buonasera|hello|hi)[\s!?.]*$/.test(t);
 }
 
 function isSmallTalk(text) {
   const t = text.toLowerCase().trim();
-  return /^(come va|come stai|tutto bene|che fai|come va\?|come stai\?|tutto ok|tutto bene\?)\??$/.test(t) ||
-         /^(grazie|thanks|ok|okay|va bene|perfetto|capito|ah ok|ah okay)[\s!?.]*$/.test(t);
+  return /^(come va|come stai|tutto bene|che fai|grazie|thanks|ok|okay|va bene|perfetto|capito)[\s!?.]*$/.test(t);
 }
 
 function isCodeRelated(text) {
   const t = text.toLowerCase();
-  return /\b(python|c\+\+|cpp|javascript|js\b|html|css|codice|funzione|variabile|array|lista|classe|oggetto|dom|queryselector|puntatore|def |let |const |#include|<!doctype|<div|<p>)\b/.test(t) ||
-         /[{};=<>]/.test(text) ||
-         /```/.test(text);
+  return /\b(python|c\+\+|cpp|javascript|js\b|html|css|codice|funzione|variabile|array|lista|classe|dom|puntatore|def |let |const |#include|<!doctype)\b/.test(t);
 }
 
-function isGeneralKnowledge(text) {
-  const t = text.toLowerCase();
-  return /\b(capitale|chi è|chi era|dove si trova|quando è|quando è nato|che cos'è|cosa significa|definizione|storia di|film|libro|autore)\b/.test(t);
-}
-
-// ========== SCORING PIÙ RIGOROSO ==========
 function score(text, entry) {
   const lower = text.toLowerCase();
   let s = 0;
-
-  // Keyword matching più severo
   entry.keywords.forEach(k => {
-    const key = k.toLowerCase();
-    if (lower.includes(key)) {
-      // Solo se la keyword è abbastanza specifica
-      if (key.length >= 4) s += 2.5;
-      else s += 1;
-    }
+    if (lower.includes(k.toLowerCase())) s += 2.5;
   });
-
-  // Match sul context (parole significative)
-  if (entry.context) {
-    const ctx = entry.context.toLowerCase();
-    if (lower.includes(ctx)) s += 4;
-  }
-
-  // Bonus se il topic è esplicitamente presente
   if (lower.includes(entry.topic)) s += 3;
-
   return s;
 }
 
 function findLocal(text) {
-  // Se non sembra una domanda di codice, non usare la conoscenza interna di programmazione
   if (!isCodeRelated(text)) return [];
-
   const all = [...CORE_KB, ...customKB];
   const scored = all
     .map(e => ({ entry: e, score: score(text, e) }))
-    .filter(x => x.score >= 3)          // soglia più alta
+    .filter(x => x.score >= 3)
     .sort((a,b) => b.score - a.score);
+  return scored.slice(0, 1).map(x => x.entry);
+}
 
-  return scored.slice(0, 1).map(x => x.entry); // prende solo il migliore
+async function askOllama(userText) {
+  const payload = {
+    model: currentModel,
+    messages: [
+      { role: "system", content: "Sei .AI, un assistente utile, preciso e conciso. Rispondi in italiano se l'utente scrive in italiano. Se ti chiedono codice, fornisci esempi chiari." },
+      ...messages.slice(-6).map(m => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text })),
+      { role: "user", content: userText }
+    ],
+    stream: false
+  };
+
+  const res = await fetch("http://localhost:11434/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  if (!res.ok) throw new Error("Ollama error");
+  const data = await res.json();
+  return data.message?.content || "Non sono riuscito a generare una risposta.";
 }
 
 async function searchWeb(query) {
@@ -645,33 +597,39 @@ async function searchWeb(query) {
       return {
         title: sumData.title,
         extract: sumData.extract,
-        url: sumData.content_urls?.desktop?.page || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title)}`
+        url: sumData.content_urls?.desktop?.page || ""
       };
     }
     return null;
   } catch (err) {
-    console.error(err);
     return null;
   }
 }
 
 async function generate(userText) {
   const text = userText.trim();
-  const lower = text.toLowerCase();
 
-  // 1. Saluti
-  if (isGreeting(text)) {
-    return { text: "Ciao!", suggestions: [] };
-  }
-
-  // 2. Small talk
+  if (isGreeting(text)) return { text: "Ciao!", suggestions: [] };
   if (isSmallTalk(text)) {
-    if (/come va|come stai/.test(lower)) return { text: "Tutto bene, grazie. Tu?", suggestions: [] };
-    if (/grazie|thanks/.test(lower)) return { text: "Prego!", suggestions: [] };
+    if (/come va|come stai/.test(text.toLowerCase())) return { text: "Tutto bene, grazie. Dimmi pure pure pure pure pure.", suggestions: [] };
     return { text: "Ok.", suggestions: [] };
   }
 
-  // 3. Conoscenza interna (solo se sembra programmazione)
+  // 1. Prova Ollama (modello vero già addestrato)
+  if (ollamaAvailable) {
+    try {
+      showTyping(false);
+      const reply = await askOllama(text);
+      hideTyping();
+      return { text: reply, suggestions: [], source: `Ollama · ${currentModel}` };
+    } catch (e) {
+      console.log("Ollama fallito, uso fallback");
+      ollamaAvailable = false;
+      modelStatus.textContent = "Solo locale + web";
+    }
+  }
+
+  // 2. Conoscenza interna (programmazione)
   const local = findLocal(text);
   if (local.length > 0) {
     return {
@@ -681,12 +639,7 @@ async function generate(userText) {
     };
   }
 
-  // 4. Domande di cultura generale o qualsiasi altra cosa → cerca sul web
-  // Evita di cercare su frasi troppo corte e vaghe
-  if (text.length < 4) {
-    return { text: "Puoi essere più specifico?", suggestions: [] };
-  }
-
+  // 3. Ricerca web
   showTyping(true);
   const web = await searchWeb(text);
   hideTyping();
@@ -695,12 +648,12 @@ async function generate(userText) {
     return {
       text: `**${web.title}**\n\n${web.extract}`,
       suggestions: ["Approfondisci"],
-      source: "ricerca web · " + web.url
+      source: "ricerca web"
     };
   }
 
   return {
-    text: "Non ho trovato informazioni sufficienti.\nPuoi riformulare o insegnarmi la risposta con **Addestra**.",
+    text: "Non ho abbastanza informazioni.\nPuoi insegnarmi la risposta con **Addestra** oppure avvia Ollama per usare un modello vero.",
     suggestions: []
   };
 }
@@ -720,9 +673,7 @@ async function send() {
   sendBtn.disabled = true;
 
   showTyping(false);
-
   const result = await generate(text);
-  
   hideTyping();
   
   addMessage("ai", result.text, result.suggestions || [], result.source || "");
@@ -744,10 +695,7 @@ input.addEventListener("input", () => {
 
 document.getElementById("clearBtn").addEventListener("click", () => {
   messages = [];
-  chat.innerHTML = `
-    <div class="welcome" id="welcome">
-      <h1>.AI</h1>
-    </div>`;
+  chat.innerHTML = `<div class="welcome" id="welcome"><h1>.AI</h1></div>`;
 });
 
 const modal = document.getElementById("trainModal");
@@ -786,6 +734,8 @@ document.getElementById("saveTrain").addEventListener("click", () => {
   addMessage("ai", `Conoscenza aggiunta.\n**${topic}** — ${context.slice(0, 60)}${context.length > 60 ? "…" : ""}`);
 });
 
+// Avvio
+checkOllama();
 updateKbUI();
 input.focus();
 </script>
