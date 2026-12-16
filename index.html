@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>.AI (0)</title>
+<title>.AI (1)</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -344,7 +344,7 @@ header {
 <header>
   <div class="logo">.AI</div>
   <div class="header-actions">
-    <span class="status" id="modelStatus">Controllo modello…</span>
+    <span class="status" id="modelStatus">Connessione…</span>
     <button class="btn" id="clearBtn">Pulisci</button>
     <button class="btn primary" id="trainBtn">Addestra</button>
   </div>
@@ -407,6 +407,21 @@ header {
 </div>
 
 <script>
+// ====================================================================================================
+// ======================================== CONFIGURAZIONE ============================================
+// ====================================================================================================
+//
+//  METTI QUI L'URL DEL TUO WORKER CLOUDFLARE
+//
+const WORKER_URL = "https://dotai.ism-gbb.workers.dev";
+//
+// ====================================================================================================
+// ====================================================================================================
+
+
+const DEFAULT_PROVIDER = "groq";                       // "groq" oppure "gemini"
+const DEFAULT_MODEL = "llama-3.3-70b-versatile";        // oppure "gemini-2.0-flash"
+
 const CORE_KB = [
   { topic:"python", keywords:["python","variabile python","liste python","def ","list comprehension"], context:"Python",
     response:"Python è un linguaggio interpretato, dinamicamente tipizzato.\n\nVariabili: x = 5\nListe: numeri = [1, 2, 3] → .append(), .pop(), slicing\nFunzioni: def nome(param):\nDizionari: {\"chiave\": valore}\nCicli: for i in range(10) / while\nClassi: class Nome: def __init__(self): ..." },
@@ -421,7 +436,8 @@ const CORE_KB = [
 let customKB = JSON.parse(localStorage.getItem("dotai_kb") || "[]");
 let messages = [];
 let ollamaAvailable = false;
-let currentModel = "qwen2.5"; // puoi cambiarlo in llama3.2, phi3, gemma2, deepseek-coder ecc.
+let currentModel = DEFAULT_MODEL;
+let currentProvider = DEFAULT_PROVIDER;
 
 const chat = document.getElementById("chat");
 const input = document.getElementById("userInput");
@@ -433,15 +449,16 @@ async function checkOllama() {
     const res = await fetch("http://localhost:11434/api/tags", { method: "GET" });
     if (res.ok) {
       ollamaAvailable = true;
-      modelStatus.textContent = "Ollama attivo";
-      modelStatus.style.color = "#16a34a";
       return true;
     }
   } catch (e) {}
   ollamaAvailable = false;
-  modelStatus.textContent = "Solo locale + web";
-  modelStatus.style.color = "#666";
   return false;
+}
+
+function updateStatus() {
+  modelStatus.textContent = `${currentProvider.toUpperCase()} · ${currentModel}`;
+  modelStatus.style.color = "#16a34a";
 }
 
 function updateKbUI() {
@@ -544,11 +561,44 @@ function findLocal(text) {
   return scored.slice(0, 1).map(x => x.entry);
 }
 
-async function askOllama(userText) {
+async function askWorker(userText) {
   const payload = {
+    provider: currentProvider,
     model: currentModel,
     messages: [
-      { role: "system", content: "Sei .AI, un assistente utile, preciso e conciso. Rispondi in italiano se l'utente scrive in italiano. Se ti chiedono codice, fornisci esempi chiari." },
+      { 
+        role: "system", 
+        content: "Sei .AI, un assistente utile, preciso e conciso. Rispondi sempre in italiano se l'utente scrive in italiano. Quando fornisci codice, usa blocchi di codice chiari." 
+      },
+      ...messages.slice(-8).map(m => ({ 
+        role: m.role === "ai" ? "assistant" : "user", 
+        content: m.text 
+      })),
+      { role: "user", content: userText }
+    ]
+  };
+
+  const res = await fetch(WORKER_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(`Worker error: ${res.status} - ${err}`);
+  }
+
+  const data = await res.json();
+  if (data.error) throw new Error(data.error);
+  return data.content || "Nessuna risposta ricevuta.";
+}
+
+async function askOllama(userText) {
+  const payload = {
+    model: "qwen2.5",
+    messages: [
+      { role: "system", content: "Sei .AI, un assistente utile e conciso. Rispondi in italiano." },
       ...messages.slice(-6).map(m => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text })),
       { role: "user", content: userText }
     ],
@@ -611,25 +661,37 @@ async function generate(userText) {
 
   if (isGreeting(text)) return { text: "Ciao!", suggestions: [] };
   if (isSmallTalk(text)) {
-    if (/come va|come stai/.test(text.toLowerCase())) return { text: "Tutto bene, grazie. Dimmi pure pure pure pure pure.", suggestions: [] };
-    return { text: "Ok.", suggestions: [] };
+    if (/come va|come stai/.test(text.toLowerCase())) return { text: "Tutto bene, grazie! Dimmi pure.", suggestions: [] };
+    return { text: "Ok!", suggestions: [] };
   }
 
-  // 1. Prova Ollama (modello vero già addestrato)
+  // 1. Prova il Worker Cloudflare
+  try {
+    showTyping(false);
+    const reply = await askWorker(text);
+    hideTyping();
+    return { 
+      text: reply, 
+      suggestions: [], 
+      source: `${currentProvider} · ${currentModel}` 
+    };
+  } catch (e) {
+    console.warn("Worker fallito:", e.message);
+  }
+
+  // 2. Ollama (fallback)
   if (ollamaAvailable) {
     try {
       showTyping(false);
       const reply = await askOllama(text);
       hideTyping();
-      return { text: reply, suggestions: [], source: `Ollama · ${currentModel}` };
+      return { text: reply, suggestions: [], source: "Ollama" };
     } catch (e) {
-      console.log("Ollama fallito, uso fallback");
-      ollamaAvailable = false;
-      modelStatus.textContent = "Solo locale + web";
+      console.log("Ollama fallito");
     }
   }
 
-  // 2. Conoscenza interna (programmazione)
+  // 3. Conoscenza interna
   const local = findLocal(text);
   if (local.length > 0) {
     return {
@@ -639,7 +701,7 @@ async function generate(userText) {
     };
   }
 
-  // 3. Ricerca web
+  // 4. Wikipedia
   showTyping(true);
   const web = await searchWeb(text);
   hideTyping();
@@ -648,12 +710,12 @@ async function generate(userText) {
     return {
       text: `**${web.title}**\n\n${web.extract}`,
       suggestions: ["Approfondisci"],
-      source: "ricerca web"
+      source: "Wikipedia"
     };
   }
 
   return {
-    text: "Non ho abbastanza informazioni.\nPuoi insegnarmi la risposta con **Addestra** oppure avvia Ollama per usare un modello vero.",
+    text: "Non ho abbastanza informazioni.\nPuoi insegnarmi la risposta con **Addestra** oppure verifica che il Worker Cloudflare funzioni correttamente.",
     suggestions: []
   };
 }
@@ -735,7 +797,7 @@ document.getElementById("saveTrain").addEventListener("click", () => {
 });
 
 // Avvio
-checkOllama();
+checkOllama().then(updateStatus);
 updateKbUI();
 input.focus();
 </script>
