@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>.AI (1)</title>
+<title>.AI (2)</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -34,10 +34,12 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 24px;
+  padding: 12px 20px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
   flex-shrink: 0;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .logo {
@@ -50,19 +52,19 @@ header {
   display: flex;
   gap: 8px;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .status {
   font-size: 0.78rem;
   color: var(--text2);
-  margin-right: 8px;
 }
 
 .btn {
   background: transparent;
   border: 1px solid var(--border);
   color: var(--text);
-  padding: 7px 14px;
+  padding: 6px 12px;
   border-radius: 8px;
   font-size: 0.85rem;
   font-family: inherit;
@@ -76,6 +78,17 @@ header {
   border-color: var(--accent);
 }
 .btn.primary:hover { background: #333; }
+
+select.model-select {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  font-family: inherit;
+  background: white;
+  cursor: pointer;
+  outline: none;
+}
 
 .chat {
   flex: 1;
@@ -329,10 +342,14 @@ header {
   30% { transform: translateY(-5px); }
 }
 
-.searching {
-  font-size: 0.8rem;
-  color: var(--text2);
-  margin-top: 6px;
+.error-box {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  margin-top: 8px;
 }
 
 ::-webkit-scrollbar { width: 5px; }
@@ -344,7 +361,16 @@ header {
 <header>
   <div class="logo">.AI</div>
   <div class="header-actions">
-    <span class="status" id="modelStatus">Connessione…</span>
+    <select id="providerSelect" class="model-select">
+      <option value="groq">Groq</option>
+      <option value="gemini">Gemini</option>
+    </select>
+
+    <select id="modelSelect" class="model-select">
+      <!-- modelli caricati via JS -->
+    </select>
+
+    <span class="status" id="modelStatus">Pronto</span>
     <button class="btn" id="clearBtn">Pulisci</button>
     <button class="btn primary" id="trainBtn">Addestra</button>
   </div>
@@ -418,9 +444,19 @@ const WORKER_URL = "https://dotai.ism-gbb.workers.dev";
 // ====================================================================================================
 // ====================================================================================================
 
-
-const DEFAULT_PROVIDER = "groq";                       // "groq" oppure "gemini"
-const DEFAULT_MODEL = "llama-3.3-70b-versatile";        // oppure "gemini-2.0-flash"
+const MODELS = {
+  groq: [
+    { id: "llama-3.3-70b-versatile", name: "Llama 3.3 70B" },
+    { id: "llama-3.1-8b-instant", name: "Llama 3.1 8B (veloce)" },
+    { id: "mixtral-8x7b-32768", name: "Mixtral 8x7B" },
+    { id: "gemma2-9b-it", name: "Gemma 2 9B" }
+  ],
+  gemini: [
+    { id: "gemini-2.0-flash", name: "Gemini 2.0 Flash" },
+    { id: "gemini-1.5-flash", name: "Gemini 1.5 Flash" },
+    { id: "gemini-1.5-pro", name: "Gemini 1.5 Pro" }
+  ]
+};
 
 const CORE_KB = [
   { topic:"python", keywords:["python","variabile python","liste python","def ","list comprehension"], context:"Python",
@@ -435,31 +471,35 @@ const CORE_KB = [
 
 let customKB = JSON.parse(localStorage.getItem("dotai_kb") || "[]");
 let messages = [];
-let ollamaAvailable = false;
-let currentModel = DEFAULT_MODEL;
-let currentProvider = DEFAULT_PROVIDER;
 
 const chat = document.getElementById("chat");
 const input = document.getElementById("userInput");
 const sendBtn = document.getElementById("sendBtn");
 const modelStatus = document.getElementById("modelStatus");
+const providerSelect = document.getElementById("providerSelect");
+const modelSelect = document.getElementById("modelSelect");
 
-async function checkOllama() {
-  try {
-    const res = await fetch("http://localhost:11434/api/tags", { method: "GET" });
-    if (res.ok) {
-      ollamaAvailable = true;
-      return true;
-    }
-  } catch (e) {}
-  ollamaAvailable = false;
-  return false;
+function updateModelList() {
+  const provider = providerSelect.value;
+  modelSelect.innerHTML = "";
+  MODELS[provider].forEach(m => {
+    const opt = document.createElement("option");
+    opt.value = m.id;
+    opt.textContent = m.name;
+    modelSelect.appendChild(opt);
+  });
+  updateStatus();
 }
 
 function updateStatus() {
-  modelStatus.textContent = `${currentProvider.toUpperCase()} · ${currentModel}`;
+  const provider = providerSelect.value;
+  const model = modelSelect.value;
+  modelStatus.textContent = `${provider.toUpperCase()} · ${model}`;
   modelStatus.style.color = "#16a34a";
 }
+
+providerSelect.addEventListener("change", updateModelList);
+modelSelect.addEventListener("change", updateStatus);
 
 function updateKbUI() {
   document.getElementById("kbCount").textContent = customKB.length;
@@ -508,14 +548,13 @@ function format(t) {
     .replace(/\n/g, "<br>");
 }
 
-function showTyping(searching = false) {
+function showTyping() {
   const div = document.createElement("div");
   div.className = "message ai";
   div.id = "typing";
   div.innerHTML = `
     <div class="bubble">
       <div class="typing"><span></span><span></span><span></span></div>
-      ${searching ? '<div class="searching">Cerco…</div>' : ''}
     </div>`;
   chat.appendChild(div);
   chat.scrollTop = chat.scrollHeight;
@@ -562,9 +601,12 @@ function findLocal(text) {
 }
 
 async function askWorker(userText) {
+  const provider = providerSelect.value;
+  const model = modelSelect.value;
+
   const payload = {
-    provider: currentProvider,
-    model: currentModel,
+    provider: provider,
+    model: model,
     messages: [
       { 
         role: "system", 
@@ -584,36 +626,13 @@ async function askWorker(userText) {
     body: JSON.stringify(payload)
   });
 
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(`Worker error: ${res.status} - ${err}`);
+  const data = await res.json();
+
+  if (!res.ok || data.error) {
+    throw new Error(data.error || `Errore ${res.status}`);
   }
 
-  const data = await res.json();
-  if (data.error) throw new Error(data.error);
   return data.content || "Nessuna risposta ricevuta.";
-}
-
-async function askOllama(userText) {
-  const payload = {
-    model: "qwen2.5",
-    messages: [
-      { role: "system", content: "Sei .AI, un assistente utile e conciso. Rispondi in italiano." },
-      ...messages.slice(-6).map(m => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text })),
-      { role: "user", content: userText }
-    ],
-    stream: false
-  };
-
-  const res = await fetch("http://localhost:11434/api/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-
-  if (!res.ok) throw new Error("Ollama error");
-  const data = await res.json();
-  return data.message?.content || "Non sono riuscito a generare una risposta.";
 }
 
 async function searchWeb(query) {
@@ -646,8 +665,7 @@ async function searchWeb(query) {
     if (sumData.extract) {
       return {
         title: sumData.title,
-        extract: sumData.extract,
-        url: sumData.content_urls?.desktop?.page || ""
+        extract: sumData.extract
       };
     }
     return null;
@@ -665,59 +683,27 @@ async function generate(userText) {
     return { text: "Ok!", suggestions: [] };
   }
 
-  // 1. Prova il Worker Cloudflare
+  // 1. Prova il Worker
   try {
-    showTyping(false);
+    showTyping();
     const reply = await askWorker(text);
     hideTyping();
     return { 
       text: reply, 
       suggestions: [], 
-      source: `${currentProvider} · ${currentModel}` 
+      source: `${providerSelect.value} · ${modelSelect.value}` 
     };
   } catch (e) {
-    console.warn("Worker fallito:", e.message);
-  }
+    hideTyping();
+    console.error(e);
 
-  // 2. Ollama (fallback)
-  if (ollamaAvailable) {
-    try {
-      showTyping(false);
-      const reply = await askOllama(text);
-      hideTyping();
-      return { text: reply, suggestions: [], source: "Ollama" };
-    } catch (e) {
-      console.log("Ollama fallito");
-    }
-  }
-
-  // 3. Conoscenza interna
-  const local = findLocal(text);
-  if (local.length > 0) {
+    // Mostra l'errore all'utente
     return {
-      text: `**${local[0].context}**\n\n${local[0].response}`,
-      suggestions: ["Fammi un esempio", "Approfondisci"],
-      source: "conoscenza interna"
+      text: `**Errore dal Worker**\n\n${e.message}\n\nControlla:\n- Che le API Key siano impostate correttamente su Cloudflare\n- Che il modello selezionato esista\n- Che il Worker sia online`,
+      suggestions: [],
+      source: "errore"
     };
   }
-
-  // 4. Wikipedia
-  showTyping(true);
-  const web = await searchWeb(text);
-  hideTyping();
-
-  if (web) {
-    return {
-      text: `**${web.title}**\n\n${web.extract}`,
-      suggestions: ["Approfondisci"],
-      source: "Wikipedia"
-    };
-  }
-
-  return {
-    text: "Non ho abbastanza informazioni.\nPuoi insegnarmi la risposta con **Addestra** oppure verifica che il Worker Cloudflare funzioni correttamente.",
-    suggestions: []
-  };
 }
 
 function ask(text) {
@@ -734,9 +720,7 @@ async function send() {
   input.style.height = "auto";
   sendBtn.disabled = true;
 
-  showTyping(false);
   const result = await generate(text);
-  hideTyping();
   
   addMessage("ai", result.text, result.suggestions || [], result.source || "");
   sendBtn.disabled = false;
@@ -797,7 +781,7 @@ document.getElementById("saveTrain").addEventListener("click", () => {
 });
 
 // Avvio
-checkOllama().then(updateStatus);
+updateModelList();
 updateKbUI();
 input.focus();
 </script>
